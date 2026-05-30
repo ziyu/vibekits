@@ -1,0 +1,21 @@
+{
+  "id": "com.example.tiny-plane",
+  "name": "Tiny Plane",
+  "version": "1.0.0",
+  "description": "A minimal third-party flyover widget example.",
+  "author": "Example Studio",
+  "entry": "index.html",
+  "icon": "plane",
+  "permissions": ["overlay", "settings"],
+  "defaultWindow": {
+    "kind": "overlay",
+    "width": 620,
+    "height": 120,
+    "position": "center-flyover",
+    "transparent": true,
+    "clickThrough": true
+  },
+  "settingsSchema": {
+    "message": { "type": "string", "default": "Stand by for a tiny useful thought" }
+  }
+}

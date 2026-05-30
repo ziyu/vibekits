@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiny Plane</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: ui-rounded, "Avenir Next", "Segoe UI", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+
+      .flyer {
+        align-items: center;
+        animation: pass 8s linear infinite;
+        display: flex;
+        gap: 14px;
+        height: 120px;
+        white-space: nowrap;
+      }
+
+      .plane {
+        font-size: 42px;
+        line-height: 1;
+      }
+
+      .banner {
+        background: #fffdf5;
+        border: 2px solid #20242b;
+        border-radius: 999px;
+        box-shadow: 6px 6px 0 #20242b;
+        color: #20242b;
+        font-size: 18px;
+        font-weight: 800;
+        padding: 14px 22px;
+      }
+
+      @keyframes pass {
+        from {
+          transform: translateX(-90%);
+        }
+        to {
+          transform: translateX(120%);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="flyer">
+      <span class="plane">✈</span>
+      <span class="banner">Tiny Plane says: ship small, ship often.</span>
+    </div>
+  </body>
+</html>
