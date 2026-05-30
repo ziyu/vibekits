@@ -5,6 +5,7 @@ This refactor is about reducing file size and making the project easier to exten
 ## Goals
 
 - Keep the existing MVP behavior unchanged.
+- Follow [Widget Contribution Architecture](./widget-contribution-architecture.md) before changing the contribution runtime.
 - Split the large React app into route, feature, overlay, hook, and UI modules.
 - Split the Rust backend into command, registry, storage, tray, and windowing modules.
 - Keep imports boring and explicit; no new framework or build tool.
@@ -14,10 +15,14 @@ This refactor is about reducing file size and making the project easier to exten
 
 1. Move shared domain types and constants out of `App.tsx`.
 2. Move localStorage helpers and overlay route parsing into hooks/lib modules.
-3. Move control-center screens into `features/dashboard`, `features/widgets`, `features/notes`, and `features/settings`.
-4. Move desktop overlay windows into `overlays`.
+3. Move host-owned control-center screens into `features/dashboard`, `features/widgets`, and `features/settings`.
+4. Move widget-owned screens, transient UI, and desktop overlays into independent `widgets/<widget>` packages.
 5. Keep `App.tsx` as the small router between the control center and overlays.
 6. Split CSS into `styles/base.css`, `styles/control-center.css`, and `styles/overlays.css`.
+7. Keep `ControlCenter.tsx` wired to registry contribution helpers instead of importing concrete widget UI.
+8. Organize built-in widgets as real workspace packages that export `WidgetModule` entries.
+9. Use namespaced desktop overlay routes: `#/overlay/widget/<widget-id>/<surface>/...`.
+10. Keep `packages/widget-sdk` free of widget business terms; React slots belong in `packages/widget-react`.
 
 ## Rust Steps
 

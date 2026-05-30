@@ -38,6 +38,9 @@ importers:
       '@working-kit/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@working-kit/widget-react':
+        specifier: workspace:*
+        version: link:../../packages/widget-react
       '@working-kit/widget-sdk':
         specifier: workspace:*
         version: link:../../packages/widget-sdk
@@ -82,6 +85,25 @@ importers:
         specifier: ^4.0.0
         version: 4.1.7(@types/node@24.12.4)(vite@7.3.3(@types/node@24.12.4))
 
+  packages/widget-react:
+    dependencies:
+      '@working-kit/widget-sdk':
+        specifier: workspace:*
+        version: link:../widget-sdk
+      react:
+        specifier: ^19.2.0
+        version: 19.2.6
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.2.15
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.7(@types/node@24.12.4)(vite@7.3.3(@types/node@24.12.4))
+
   packages/widget-sdk:
     dependencies:
       '@working-kit/shared':
@@ -100,7 +122,137 @@ importers:
       '@working-kit/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@working-kit/widget-flight-prompt':
+        specifier: workspace:*
+        version: link:../flight-prompt
+      '@working-kit/widget-hydration':
+        specifier: workspace:*
+        version: link:../hydration
+      '@working-kit/widget-react':
+        specifier: workspace:*
+        version: link:../../packages/widget-react
+      '@working-kit/widget-sdk':
+        specifier: workspace:*
+        version: link:../../packages/widget-sdk
+      '@working-kit/widget-standup':
+        specifier: workspace:*
+        version: link:../standup
+      '@working-kit/widget-sticky-notes':
+        specifier: workspace:*
+        version: link:../sticky-notes
     devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.7(@types/node@24.12.4)(vite@7.3.3(@types/node@24.12.4))
+
+  widgets/flight-prompt:
+    dependencies:
+      '@working-kit/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@working-kit/widget-react':
+        specifier: workspace:*
+        version: link:../../packages/widget-react
+      '@working-kit/widget-sdk':
+        specifier: workspace:*
+        version: link:../../packages/widget-sdk
+      lucide-react:
+        specifier: ^0.560.0
+        version: 0.560.0(react@19.2.6)
+      react:
+        specifier: ^19.2.0
+        version: 19.2.6
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.2.15
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.7(@types/node@24.12.4)(vite@7.3.3(@types/node@24.12.4))
+
+  widgets/hydration:
+    dependencies:
+      '@working-kit/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@working-kit/widget-react':
+        specifier: workspace:*
+        version: link:../../packages/widget-react
+      '@working-kit/widget-sdk':
+        specifier: workspace:*
+        version: link:../../packages/widget-sdk
+      lucide-react:
+        specifier: ^0.560.0
+        version: 0.560.0(react@19.2.6)
+      react:
+        specifier: ^19.2.0
+        version: 19.2.6
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.2.15
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.7(@types/node@24.12.4)(vite@7.3.3(@types/node@24.12.4))
+
+  widgets/standup:
+    dependencies:
+      '@working-kit/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@working-kit/widget-react':
+        specifier: workspace:*
+        version: link:../../packages/widget-react
+      '@working-kit/widget-sdk':
+        specifier: workspace:*
+        version: link:../../packages/widget-sdk
+      lucide-react:
+        specifier: ^0.560.0
+        version: 0.560.0(react@19.2.6)
+      react:
+        specifier: ^19.2.0
+        version: 19.2.6
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.2.15
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.7(@types/node@24.12.4)(vite@7.3.3(@types/node@24.12.4))
+
+  widgets/sticky-notes:
+    dependencies:
+      '@working-kit/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@working-kit/widget-react':
+        specifier: workspace:*
+        version: link:../../packages/widget-react
+      '@working-kit/widget-sdk':
+        specifier: workspace:*
+        version: link:../../packages/widget-sdk
+      lucide-react:
+        specifier: ^0.560.0
+        version: 0.560.0(react@19.2.6)
+      react:
+        specifier: ^19.2.0
+        version: 19.2.6
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.2.15
       typescript:
         specifier: ^5.9.0
         version: 5.9.3

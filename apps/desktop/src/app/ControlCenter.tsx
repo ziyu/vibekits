@@ -1,18 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { BellRing, PackagePlus, Settings, Sparkles, StickyNote } from "lucide-react";
-import { builtInWidgetRecords } from "@working-kit/builtin-widgets";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { BellRing, PackagePlus, Settings, Sparkles } from "lucide-react";
 import type { WidgetInstallRecord } from "@working-kit/shared";
+import type { WidgetHostInfo, WidgetOverlayInstance } from "@working-kit/widget-sdk";
 import { NavButton } from "../components/NavButton";
-import { FlyoverLayer, ReminderToast } from "../components/TransientOverlays";
-import {
-  defaultHydration,
-  defaultSettings,
-  defaultStandup,
-  initialNotes,
-  STORAGE_KEYS
-} from "../constants";
+import { defaultSettings, STORAGE_KEYS } from "../constants";
 import { Dashboard } from "../features/dashboard/Dashboard";
-import { NotesBoard } from "../features/notes/NotesBoard";
 import { SettingsPanel } from "../features/settings/SettingsPanel";
 import { WidgetManager } from "../features/widgets/WidgetManager";
 import { createDemoPluginRecord } from "../lib/demoPlugin";
@@ -21,39 +13,40 @@ import {
   installNativePluginFromPath,
   isTauriRuntime,
   listNativePlugins,
-  notify,
   setNativeAutostart,
   setNativePluginEnabled,
-  showFlyoverWindow,
-  showReminderWindow,
-  showStickyNoteWindow,
   uninstallNativePlugin
 } from "../lib/native";
-import { shouldTriggerReminder, type ReminderConfig } from "../lib/reminders";
 import { loadJson, saveJson } from "../lib/storage";
-import type { AppSettings, FlyoverToast, NoteItem, ReminderKind, TabId } from "../types";
+import type { AppSettings, TabId } from "../types";
+import {
+  builtInWidgetRecords,
+  getWidgetBackgrounds,
+  getWidgetDashboardCards,
+  getWidgetDashboardHeroes,
+  getWidgetSettingsSections,
+  getWidgetTabs,
+  renderWidgetOverlayInstance,
+  type WidgetRenderContext
+} from "../widgets/registry";
+import { createDesktopWidgetRuntime } from "../widgets/runtime";
 
 export function ControlCenter() {
   const [activeTab, setActiveTab] = useState<TabId>("dashboard");
   const [localPlugins, setLocalPlugins] = useState<WidgetInstallRecord[]>(() => loadJson(STORAGE_KEYS.widgets, []));
-  const [notes, setNotes] = useState<NoteItem[]>(() => loadJson(STORAGE_KEYS.notes, initialNotes));
   const [settings, setSettings] = useState<AppSettings>(() => loadJson(STORAGE_KEYS.settings, defaultSettings));
-  const [hydration, setHydration] = useState<ReminderConfig>(() => loadJson(STORAGE_KEYS.hydration, defaultHydration));
-  const [standup, setStandup] = useState<ReminderConfig>(() => loadJson(STORAGE_KEYS.standup, defaultStandup));
-  const [flyovers, setFlyovers] = useState<FlyoverToast[]>([]);
-  const [hydrationVisible, setHydrationVisible] = useState(false);
-  const [standupVisible, setStandupVisible] = useState(false);
-  const [drag, setDrag] = useState<{ id: string; offsetX: number; offsetY: number } | null>(null);
+  const [webOverlays, setWebOverlays] = useState<WidgetOverlayInstance[]>([]);
 
   const allWidgets = useMemo(() => mergeWidgets(builtInWidgetRecords, localPlugins), [localPlugins]);
+  const enabledWidgetIds = useMemo(
+    () => new Set(allWidgets.filter((widget) => widget.enabled).map((widget) => widget.manifest.id)),
+    [allWidgets]
+  );
   const enabledCount = allWidgets.filter((widget) => widget.enabled).length;
   const nativeAvailable = isTauriRuntime();
 
   useEffect(() => saveJson(STORAGE_KEYS.widgets, localPlugins), [localPlugins]);
-  useEffect(() => saveJson(STORAGE_KEYS.notes, notes), [notes]);
   useEffect(() => saveJson(STORAGE_KEYS.settings, settings), [settings]);
-  useEffect(() => saveJson(STORAGE_KEYS.hydration, hydration), [hydration]);
-  useEffect(() => saveJson(STORAGE_KEYS.standup, standup), [standup]);
 
   useEffect(() => {
     if (!nativeAvailable) return;
@@ -66,72 +59,35 @@ export function ControlCenter() {
     });
   }, [nativeAvailable]);
 
-  useEffect(() => {
-    const tick = () => {
-      if (settings.quietMode) return;
-      if (shouldTriggerReminder(hydration)) {
-        void revealReminder("hydration");
-        setHydration((current) => ({ ...current, lastTriggeredAt: new Date().toISOString() }));
-        void notify("Working Kit", "喝一口水，给脑子加点缓冲区。");
-      }
-      if (shouldTriggerReminder(standup)) {
-        void revealReminder("standup");
-        setStandup((current) => ({ ...current, lastTriggeredAt: new Date().toISOString() }));
-        void notify("Working Kit", "站起来活动两分钟，肩颈会感谢你。");
-      }
-    };
+  const hostInfo = useMemo<WidgetHostInfo>(
+    () => ({
+      nativeAvailable,
+      globalSettings: { ...settings }
+    }),
+    [nativeAvailable, settings]
+  );
 
-    const timer = window.setInterval(tick, 30_000);
-    return () => window.clearInterval(timer);
-  }, [hydration, settings.quietMode, standup]);
+  const addWebOverlay = useCallback((overlay: WidgetOverlayInstance) => {
+    setWebOverlays((current) => [...current.filter((item) => item.overlayId !== overlay.overlayId), overlay]);
+  }, []);
 
-  useEffect(() => {
-    if (!drag) return;
+  const closeWebOverlay = useCallback((overlayId: string) => {
+    setWebOverlays((current) => current.filter((item) => item.overlayId !== overlayId));
+  }, []);
 
-    const onMove = (event: PointerEvent) => {
-      setNotes((current) =>
-        current.map((note) =>
-          note.id === drag.id
-            ? {
-                ...note,
-                x: Math.max(8, Math.min(780, event.clientX - drag.offsetX)),
-                y: Math.max(8, Math.min(380, event.clientY - drag.offsetY)),
-                updatedAt: new Date().toISOString()
-              }
-            : note
-        )
-      );
-    };
-    const onUp = () => setDrag(null);
-
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp, { once: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-  }, [drag]);
-
-  const startFlyover = (message = "先别急，保存一下手头工作") => {
-    if (nativeAvailable) {
-      void showFlyoverWindow(message);
-      return;
-    }
-
-    const toast = { id: crypto.randomUUID(), message };
-    setFlyovers((current) => [...current, toast]);
-    window.setTimeout(() => setFlyovers((current) => current.filter((item) => item.id !== toast.id)), 8_600);
-  };
-
-  const revealReminder = async (kind: ReminderKind) => {
-    if (nativeAvailable && await showReminderWindow(kind)) return;
-
-    if (kind === "hydration") {
-      setHydrationVisible(true);
-    } else {
-      setStandupVisible(true);
-    }
-  };
+  const renderContext = useMemo<WidgetRenderContext>(
+    () => ({
+      enabledWidgetIds,
+      getRuntime: (widgetId) =>
+        createDesktopWidgetRuntime({
+          widgetId,
+          host: hostInfo,
+          onWebOverlay: addWebOverlay,
+          onCloseWebOverlay: closeWebOverlay
+        })
+    }),
+    [addWebOverlay, closeWebOverlay, enabledWidgetIds, hostInfo]
+  );
 
   const importDemoPlugin = () => {
     const demo = createDemoPluginRecord();
@@ -163,41 +119,22 @@ export function ControlCenter() {
     setLocalPlugins((current) => current.filter((plugin) => plugin.manifest.id !== widget.manifest.id));
   };
 
-  const addNote = () => {
-    setNotes((current) => [
-      ...current,
-      {
-        id: crypto.randomUUID(),
-        title: "新便签",
-        body: "写点什么，先不用完美。",
-        color: ["mint", "coral", "sky", "sunbeam"][current.length % 4] as NoteItem["color"],
-        x: 72 + current.length * 28,
-        y: 70 + current.length * 22,
-        pinned: false,
-        updatedAt: new Date().toISOString()
-      }
-    ]);
-  };
-
-  const updateNote = (id: string, patch: Partial<NoteItem>) => {
-    setNotes((current) =>
-      current.map((note) => (note.id === id ? { ...note, ...patch, updatedAt: new Date().toISOString() } : note))
-    );
-  };
-
-  const deleteNote = (id: string) => {
-    setNotes((current) => current.filter((note) => note.id !== id));
-  };
-
-  const pinNoteToDesktop = (note: NoteItem) => {
-    if (!nativeAvailable) return;
-    void showStickyNoteWindow(note.id, note.x + 340, note.y + 140);
-  };
-
   const updateAutostart = async (enabled: boolean) => {
     setSettings((current) => ({ ...current, autostart: enabled }));
     await setNativeAutostart(enabled);
   };
+
+  const widgetTabs = getWidgetTabs(renderContext);
+  const activeWidgetTab = widgetTabs.find((tab) => tab.id === activeTab);
+  const widgetDashboardHeroes = getWidgetDashboardHeroes(renderContext);
+  const widgetDashboardCards = getWidgetDashboardCards(renderContext);
+  const widgetSettingsSections = getWidgetSettingsSections(renderContext);
+  const widgetBackgrounds = getWidgetBackgrounds(renderContext);
+
+  useEffect(() => {
+    const isCoreTab = activeTab === "dashboard" || activeTab === "widgets" || activeTab === "settings";
+    if (!isCoreTab && !activeWidgetTab) setActiveTab("dashboard");
+  }, [activeTab, activeWidgetTab]);
 
   return (
     <div className="app-shell">
@@ -215,7 +152,15 @@ export function ControlCenter() {
         <nav className="nav-list" aria-label="主导航">
           <NavButton active={activeTab === "dashboard"} icon={<BellRing size={18} />} label="今日" onClick={() => setActiveTab("dashboard")} />
           <NavButton active={activeTab === "widgets"} icon={<PackagePlus size={18} />} label="挂件" onClick={() => setActiveTab("widgets")} />
-          <NavButton active={activeTab === "notes"} icon={<StickyNote size={18} />} label="便签" onClick={() => setActiveTab("notes")} />
+          {widgetTabs.map((tab) => (
+            <NavButton
+              active={activeTab === tab.id}
+              icon={tab.icon}
+              key={tab.id}
+              label={tab.label}
+              onClick={() => setActiveTab(tab.id)}
+            />
+          ))}
           <NavButton active={activeTab === "settings"} icon={<Settings size={18} />} label="设置" onClick={() => setActiveTab("settings")} />
         </nav>
 
@@ -231,18 +176,9 @@ export function ControlCenter() {
       <main className="workspace">
         {activeTab === "dashboard" && (
           <Dashboard
-            hydration={hydration}
-            standup={standup}
             settings={settings}
-            onFlyover={startFlyover}
-            onHydrationNow={() => {
-              void revealReminder("hydration");
-              setHydration((current) => ({ ...current, lastTriggeredAt: new Date().toISOString() }));
-            }}
-            onStandupNow={() => {
-              void revealReminder("standup");
-              setStandup((current) => ({ ...current, lastTriggeredAt: new Date().toISOString() }));
-            }}
+            widgetCards={widgetDashboardCards}
+            widgetHeroes={widgetDashboardHeroes}
           />
         )}
 
@@ -256,41 +192,22 @@ export function ControlCenter() {
           />
         )}
 
-        {activeTab === "notes" && (
-          <NotesBoard
-            notes={notes}
-            onAdd={addNote}
-            onDelete={deleteNote}
-            onDragStart={(id, event) => {
-              const target = event.currentTarget.closest(".note-card") as HTMLElement | null;
-              const rect = target?.getBoundingClientRect();
-              setDrag({
-                id,
-                offsetX: rect ? event.clientX - rect.left : 12,
-                offsetY: rect ? event.clientY - rect.top : 12
-              });
-            }}
-            onPinDesktop={pinNoteToDesktop}
-            onUpdate={updateNote}
-          />
-        )}
-
         {activeTab === "settings" && (
           <SettingsPanel
             settings={settings}
-            hydration={hydration}
-            standup={standup}
+            widgetSections={widgetSettingsSections}
             onSettingsChange={setSettings}
             onAutostartChange={updateAutostart}
-            onHydrationChange={setHydration}
-            onStandupChange={setStandup}
           />
         )}
+
+        {activeWidgetTab?.render()}
       </main>
 
-      <FlyoverLayer flyovers={flyovers} />
-      {hydrationVisible && <ReminderToast kind="hydration" onClose={() => setHydrationVisible(false)} />}
-      {standupVisible && <ReminderToast kind="standup" onClose={() => setStandupVisible(false)} />}
+      {widgetBackgrounds}
+      {webOverlays.map((overlay) => (
+        <div key={overlay.overlayId}>{renderWidgetOverlayInstance(overlay, renderContext)}</div>
+      ))}
     </div>
   );
 }

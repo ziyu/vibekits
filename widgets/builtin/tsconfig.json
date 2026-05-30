@@ -3,6 +3,7 @@
   "compilerOptions": {
     "declaration": true,
     "emitDeclarationOnly": false,
+    "jsx": "react-jsx",
     "outDir": "dist",
     "rootDir": "src"
   },

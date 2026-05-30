@@ -1,22 +1,30 @@
 import { ControlCenter } from "./app/ControlCenter";
+import { defaultSettings, STORAGE_KEYS } from "./constants";
 import { useOverlayDocumentMode, useOverlayRoute } from "./hooks/useOverlayRoute";
-import { DesktopFlightOverlay } from "./overlays/DesktopFlightOverlay";
-import { DesktopNoteOverlay } from "./overlays/DesktopNoteOverlay";
-import { DesktopReminderOverlay } from "./overlays/DesktopReminderOverlay";
+import { loadJson } from "./lib/storage";
+import { isTauriRuntime } from "./lib/native";
+import { builtInWidgetRecords, renderWidgetOverlay, type WidgetRenderContext } from "./widgets/registry";
+import { createDesktopWidgetRuntime } from "./widgets/runtime";
 
 export function App() {
   const route = useOverlayRoute();
-  useOverlayDocumentMode(route.kind !== "control");
+  const settings = loadJson(STORAGE_KEYS.settings, defaultSettings);
+  const enabledWidgetIds = new Set(builtInWidgetRecords.filter((widget) => widget.enabled).map((widget) => widget.manifest.id));
+  const renderContext: WidgetRenderContext = {
+    enabledWidgetIds,
+    getRuntime: (widgetId) =>
+      createDesktopWidgetRuntime({
+        widgetId,
+        host: {
+          nativeAvailable: isTauriRuntime(),
+          globalSettings: { ...settings }
+        }
+      })
+  };
+  const overlay = renderWidgetOverlay(route, renderContext);
 
-  if (route.kind === "flight") {
-    return <DesktopFlightOverlay message={route.message} />;
-  }
-  if (route.kind === "reminder") {
-    return <DesktopReminderOverlay kind={route.reminder} />;
-  }
-  if (route.kind === "note") {
-    return <DesktopNoteOverlay noteId={route.noteId} />;
-  }
+  useOverlayDocumentMode(Boolean(overlay));
+  if (overlay) return overlay;
 
   return <ControlCenter />;
 }

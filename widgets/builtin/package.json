@@ -15,7 +15,13 @@
     "test": "vitest run --exclude=dist/**"
   },
   "dependencies": {
-    "@working-kit/shared": "workspace:*"
+    "@working-kit/shared": "workspace:*",
+    "@working-kit/widget-flight-prompt": "workspace:*",
+    "@working-kit/widget-hydration": "workspace:*",
+    "@working-kit/widget-react": "workspace:*",
+    "@working-kit/widget-sdk": "workspace:*",
+    "@working-kit/widget-standup": "workspace:*",
+    "@working-kit/widget-sticky-notes": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

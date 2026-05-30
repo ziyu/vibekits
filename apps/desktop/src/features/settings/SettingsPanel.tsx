@@ -1,24 +1,18 @@
-import { Bell, Clock, Droplets, Power, ShieldCheck, Timer } from "lucide-react";
-import { RangeRow, ToggleRow } from "../../components/FormRows";
-import type { ReminderConfig } from "../../lib/reminders";
+import type { ReactNode } from "react";
+import { Bell, Clock, Power, ShieldCheck } from "lucide-react";
+import { ToggleRow } from "../../components/FormRows";
 import type { AppSettings } from "../../types";
 
 export function SettingsPanel({
   settings,
-  hydration,
-  standup,
+  widgetSections,
   onSettingsChange,
-  onAutostartChange,
-  onHydrationChange,
-  onStandupChange
+  onAutostartChange
 }: {
   settings: AppSettings;
-  hydration: ReminderConfig;
-  standup: ReminderConfig;
+  widgetSections: ReactNode[];
   onSettingsChange: (settings: AppSettings) => void;
   onAutostartChange: (enabled: boolean) => void;
-  onHydrationChange: (config: ReminderConfig) => void;
-  onStandupChange: (config: ReminderConfig) => void;
 }) {
   return (
     <section className="page-stack">
@@ -64,45 +58,7 @@ export function SettingsPanel({
           </label>
         </section>
 
-        <section className="settings-panel">
-          <h2><Droplets size={18} /> 提醒节奏</h2>
-          <RangeRow
-            label="喝水间隔"
-            value={hydration.intervalMinutes}
-            min={20}
-            max={120}
-            suffix="分钟"
-            onChange={(value) => onHydrationChange({ ...hydration, intervalMinutes: value })}
-          />
-          <RangeRow
-            label="站立间隔"
-            value={standup.intervalMinutes}
-            min={30}
-            max={150}
-            suffix="分钟"
-            onChange={(value) => onStandupChange({ ...standup, intervalMinutes: value })}
-          />
-          <RangeRow
-            label="动画强度"
-            value={settings.animationLevel}
-            min={20}
-            max={100}
-            suffix="%"
-            onChange={(value) => onSettingsChange({ ...settings, animationLevel: value })}
-          />
-          <ToggleRow
-            checked={hydration.enabled}
-            icon={<Droplets size={17} />}
-            label="喝水提醒"
-            onChange={(checked) => onHydrationChange({ ...hydration, enabled: checked })}
-          />
-          <ToggleRow
-            checked={standup.enabled}
-            icon={<Timer size={17} />}
-            label="站立提醒"
-            onChange={(checked) => onStandupChange({ ...standup, enabled: checked })}
-          />
-        </section>
+        {widgetSections}
       </div>
     </section>
   );

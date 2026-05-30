@@ -32,15 +32,6 @@ function parseOverlayRoute(): OverlayRoute {
   const parts = path.split("/").filter(Boolean);
 
   if (parts[0] !== "overlay") return { kind: "control" };
-  if (parts[1] === "flight") {
-    return { kind: "flight", message: params.get("message") ?? "先别急，保存一下手头工作" };
-  }
-  if (parts[1] === "reminder" && (parts[2] === "hydration" || parts[2] === "standup")) {
-    return { kind: "reminder", reminder: parts[2] };
-  }
-  if (parts[1] === "note" && parts[2]) {
-    return { kind: "note", noteId: parts[2] };
-  }
 
-  return { kind: "control" };
+  return { kind: "widget", segments: parts.slice(1), params };
 }

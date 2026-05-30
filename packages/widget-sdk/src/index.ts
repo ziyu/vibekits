@@ -1,4 +1,4 @@
-import type { WidgetCallEnvelope, WidgetPermission } from "@working-kit/shared";
+import type { WidgetCallEnvelope, WidgetInstallRecord, WidgetManifest, WidgetPermission } from "@working-kit/shared";
 
 export interface WorkingKitBridge {
   invoke<TResult = unknown, TPayload = unknown>(envelope: WidgetCallEnvelope<TPayload>): Promise<TResult>;
@@ -60,6 +60,154 @@ export interface NotificationPayload {
   body: string;
 }
 
+export interface WidgetHostInfo {
+  nativeAvailable: boolean;
+  globalSettings: Record<string, unknown>;
+}
+
+export interface WidgetStorageArea {
+  get<TValue>(key: string, fallback: TValue): TValue;
+  set<TValue>(key: string, value: TValue): void;
+  delete(key: string): void;
+}
+
+export interface WidgetOverlayOpenOptions {
+  label?: string;
+  segments?: string[];
+  params?: Record<string, string | number | boolean | null | undefined>;
+  window?: {
+    width: number;
+    height: number;
+    x?: number;
+    y?: number;
+    clickThrough?: boolean;
+    transparent?: boolean;
+    decorations?: boolean;
+    resizable?: boolean;
+    focused?: boolean;
+  };
+}
+
+export interface WidgetOverlayInstance {
+  overlayId: string;
+  widgetId: string;
+  surface: string;
+  segments: string[];
+  params: URLSearchParams;
+}
+
+export interface WidgetOverlayService {
+  open(surface: string, options?: WidgetOverlayOpenOptions): Promise<string>;
+  close(overlayId?: string): void;
+}
+
+export interface WidgetScheduleService {
+  setInterval(id: string, callback: () => void, intervalMs: number): () => void;
+}
+
+export interface WidgetNotificationService {
+  send(payload: NotificationPayload): Promise<void>;
+}
+
+export interface WidgetEventBus {
+  emit<TPayload = unknown>(type: string, payload?: TPayload): void;
+  subscribe<TPayload = unknown>(type: string, handler: (payload: TPayload) => void): () => void;
+}
+
+export interface WidgetLogger {
+  debug(message: string, data?: unknown): void;
+  info(message: string, data?: unknown): void;
+  warn(message: string, data?: unknown): void;
+  error(message: string, data?: unknown): void;
+}
+
+export interface WidgetWindowService {
+  closeCurrent(): Promise<void> | void;
+  startDrag(): Promise<void> | void;
+}
+
+export interface WidgetRuntime {
+  widgetId: string;
+  host: WidgetHostInfo;
+  storage: WidgetStorageArea;
+  settings: WidgetStorageArea;
+  overlay: WidgetOverlayService;
+  schedule: WidgetScheduleService;
+  notification: WidgetNotificationService;
+  events: WidgetEventBus;
+  logger: WidgetLogger;
+  window: WidgetWindowService;
+}
+
+export type OverlayRoute =
+  | { kind: "control" }
+  | { kind: "widget"; segments: string[]; params: URLSearchParams };
+
+export interface WidgetRoute {
+  widgetId: string;
+  surface: string;
+  segments: string[];
+  params: URLSearchParams;
+  overlayId?: string;
+}
+
+export interface WidgetActivationContext {
+  runtime: WidgetRuntime;
+  host: WidgetHostInfo;
+}
+
+export interface WidgetContribution {
+  slot: string;
+  id?: string;
+}
+
+export interface WidgetModule<TContribution extends WidgetContribution = WidgetContribution> {
+  manifest: WidgetManifest;
+  record?: WidgetInstallRecord;
+  activate(context: WidgetActivationContext): TContribution[];
+}
+
+export function defineWidgetModule<TContribution extends WidgetContribution>(
+  module: WidgetModule<TContribution>
+): WidgetModule<TContribution> {
+  if (module.record && module.record.manifest.id !== module.manifest.id) {
+    throw new Error(
+      `Widget record id "${module.record.manifest.id}" does not match manifest id "${module.manifest.id}".`
+    );
+  }
+
+  return module;
+}
+
+export function createWidgetOverlayRoute(widgetId: string, surface: string, ...parts: string[]) {
+  const segments = ["overlay", "widget", widgetId, surface, ...parts].map(encodeURIComponent);
+  return `/${segments.join("/")}`;
+}
+
+export function parseWidgetOverlayRoute(route: OverlayRoute): WidgetRoute | null {
+  if (route.kind !== "widget") return null;
+
+  const segments = route.segments.map(decodeRouteSegment);
+  if (segments[0] !== "widget" || !segments[1] || !segments[2]) return null;
+
+  return {
+    widgetId: segments[1],
+    surface: segments[2],
+    segments: segments.slice(3),
+    params: route.params
+  };
+}
+
+export function getWidgetOverlaySegments(
+  route: OverlayRoute,
+  widgetId: string,
+  surface: string
+): string[] | null {
+  const parsed = parseWidgetOverlayRoute(route);
+  if (!parsed || parsed.widgetId !== widgetId || parsed.surface !== surface) return null;
+  return parsed.segments;
+}
+
 declare global {
   interface Window {
     __WORKING_KIT__?: WorkingKitBridge;
@@ -110,4 +258,12 @@ export function createWidgetClient(options: WidgetClientOptions): WorkingKitWidg
       send: (payload) => call("notification", "send", payload)
     }
   };
+}
+
+function decodeRouteSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
 }
