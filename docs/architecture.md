@@ -46,7 +46,7 @@ Overlay windows must be transparent, borderless, always-on-top, skipped from the
 
 ## Widget UI Contributions
 
-The detailed widget contribution design is in [Widget Contribution Architecture](./widget-contribution-architecture.md). The source-agnostic runtime target is in [Unified Widget Runtime](./unified-widget-runtime.md). The short version: the SDK owns platform protocol only, widget packages own their own domain types and state, and the desktop host renders generic slots through one unified pipeline.
+The detailed widget contribution design is in [Widget Contribution Architecture](./widget-contribution-architecture.md). The source-agnostic runtime target is in [Unified Widget Runtime](./unified-widget-runtime.md). The next packaging target is in [Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md). The short version: the SDK owns platform protocol only, widget packages own their own domain types and state, and the desktop host renders generic slots through one unified pipeline.
 
 The host renders widget UI through contribution points instead of importing concrete widget screens. A widget contribution can provide:
 
@@ -57,7 +57,7 @@ The host renders widget UI through contribution points instead of importing conc
 - Browser-preview overlay instances.
 - Desktop overlay route renderers for `#/overlay/...` windows.
 
-The runtime contract lives in `packages/widget-sdk`, React contribution helpers live in `packages/widget-react`, and the host registry lives in `apps/desktop/src/widgets/registry.tsx`. Built-in widget UI lives in independent workspace packages under `widgets/<widget-name>`; `ControlCenter.tsx` and `App.tsx` should only call registry helpers such as `resolveWidgets`, `renderSlot`, `getWidgetTabs`, and `renderWidgetOverlayRoute`.
+The runtime contract lives in `packages/widget-sdk`, React contribution helpers live in `packages/widget-react`, and the host registry lives in `apps/desktop/src/widgets/registry.tsx`. Maintained widget UI lives in independent package projects under `widgets/<widget-name>`; the target is for those packages to build `.wk-widget.zip` artifacts and install through the same runtime path as third-party widgets. `ControlCenter.tsx` and `App.tsx` should only call registry helpers such as `resolveWidgets`, `renderSlot`, `getWidgetTabs`, and `renderWidgetOverlayRoute`.
 
 Widget UI is registered as a `WidgetModule`:
 

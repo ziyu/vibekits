@@ -4,6 +4,8 @@ This document defines the next architecture step for Working Kit: built-in widge
 
 The goal is not merely that external widgets can be installed. The goal is that an installed widget can contribute UI and behavior with the same power model as a bundled widget, without creating a second lower-quality implementation path.
 
+The next packaging step is defined in [Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md): the long-term target is to remove host-compiled built-in widget UI entirely and ship maintained widgets as preinstalled `.wk-widget.zip` packages.
+
 ## Design Goal
 
 Working Kit has two widget sources:
