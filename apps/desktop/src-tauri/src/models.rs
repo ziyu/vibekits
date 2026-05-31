@@ -1,9 +1,12 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct WidgetManifest {
+    #[serde(default)]
+    pub(crate) schema_version: Option<u32>,
     pub(crate) id: String,
     pub(crate) name: String,
     pub(crate) version: String,
@@ -14,6 +17,10 @@ pub(crate) struct WidgetManifest {
     pub(crate) permissions: Vec<String>,
     pub(crate) default_window: WidgetWindowDefaults,
     pub(crate) settings_schema: Value,
+    #[serde(default)]
+    pub(crate) surfaces: HashMap<String, WidgetSurfaceManifest>,
+    #[serde(default)]
+    pub(crate) contributions: Vec<WidgetContributionManifest>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -25,6 +32,27 @@ pub(crate) struct WidgetWindowDefaults {
     pub(crate) position: String,
     pub(crate) transparent: bool,
     pub(crate) click_through: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct WidgetSurfaceManifest {
+    pub(crate) entry: String,
+    #[serde(default)]
+    pub(crate) renderer: Option<String>,
+    #[serde(default)]
+    pub(crate) window: Option<WidgetWindowDefaults>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct WidgetContributionManifest {
+    pub(crate) id: String,
+    pub(crate) slot: String,
+    pub(crate) label: String,
+    pub(crate) surface: String,
+    #[serde(default)]
+    pub(crate) icon: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -43,4 +71,11 @@ pub(crate) struct StorageSetPayload {
     pub(crate) widget_id: String,
     pub(crate) key: String,
     pub(crate) value: Value,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct WidgetEntryDocument {
+    pub(crate) html: String,
+    pub(crate) base_path: String,
 }

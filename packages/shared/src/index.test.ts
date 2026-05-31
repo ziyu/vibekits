@@ -27,6 +27,42 @@ describe("widget manifest validation", () => {
     expect(assertWidgetManifest(validManifest).id).toBe("com.workingkit.test");
   });
 
+  it("accepts generic UI contribution declarations", () => {
+    const result = validateWidgetManifest({
+      ...validManifest,
+      contributions: [
+        {
+          id: "quick-open",
+          slot: "widget.action",
+          label: "Open",
+          surface: "main"
+        },
+        {
+          id: "dashboard",
+          slot: "dashboard.card",
+          label: "Dashboard Card",
+          surface: "main"
+        }
+      ],
+      surfaces: {
+        main: {
+          entry: "index.html",
+          renderer: "iframe"
+        },
+        module: {
+          entry: "module.js",
+          renderer: "module"
+        },
+        builtin: {
+          entry: "module.tsx",
+          renderer: "react-module"
+        }
+      }
+    });
+
+    expect(result).toEqual({ ok: true, errors: [] });
+  });
+
   it("rejects unsupported permissions and unsafe entry paths", () => {
     const result = validateWidgetManifest({
       ...validManifest,
@@ -37,5 +73,38 @@ describe("widget manifest validation", () => {
     expect(result.ok).toBe(false);
     expect(result.errors).toContain("entry must be a relative path inside the widget package");
     expect(result.errors).toContain("unsupported permission: native");
+  });
+
+  it("rejects invalid contribution declarations", () => {
+    const result = validateWidgetManifest({
+      ...validManifest,
+      contributions: [
+        {
+          id: "bad",
+          slot: "unknown.slot",
+          label: "Bad",
+          surface: "../escape"
+        }
+      ]
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.errors).toContain("unsupported contribution slot: unknown.slot");
+    expect(result.errors).toContain("contribution surface must be a relative surface name");
+  });
+
+  it("rejects invalid surface renderers", () => {
+    const result = validateWidgetManifest({
+      ...validManifest,
+      surfaces: {
+        main: {
+          entry: "index.html",
+          renderer: "native"
+        }
+      }
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.errors).toContain("unsupported surface renderer: native");
   });
 });

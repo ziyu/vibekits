@@ -1,17 +1,18 @@
-import { PackagePlus, Pause, Play, Trash2, Upload } from "lucide-react";
+import { ExternalLink, Pause, Play, Trash2, Upload } from "lucide-react";
 import type { WidgetInstallRecord } from "@working-kit/shared";
 import { iconForWidget } from "../../lib/widgetIcons";
+import { getWidgetContributions, type ResolvedWidget, type ResolvedWidgetContribution } from "../../widgets/registry";
 
 export function WidgetManager({
   widgets,
-  onImportDemo,
   onImportNative,
+  onOpen,
   onToggle,
   onUninstall
 }: {
-  widgets: WidgetInstallRecord[];
-  onImportDemo: () => void;
+  widgets: ResolvedWidget[];
   onImportNative: (kind: "folder" | "zip") => void;
+  onOpen: (widget: ResolvedWidget, contribution?: ResolvedWidgetContribution) => void;
   onToggle: (widget: WidgetInstallRecord) => void;
   onUninstall: (widget: WidgetInstallRecord) => void;
 }) {
@@ -23,10 +24,6 @@ export function WidgetManager({
           <h1>挂件可装、可停、可卸</h1>
         </div>
         <div className="toolbar">
-          <button className="secondary-action" onClick={onImportDemo}>
-            <PackagePlus size={17} />
-            示例插件
-          </button>
           <button className="secondary-action" onClick={() => onImportNative("folder")}>
             <Upload size={17} />
             文件夹
@@ -47,7 +44,7 @@ export function WidgetManager({
               </div>
               <div>
                 <strong>{widget.manifest.name}</strong>
-                <span>{widget.manifest.version} · {widget.source}</span>
+                <span>{widget.manifest.version} · {widget.record.source}</span>
               </div>
             </div>
             <p>{widget.manifest.description}</p>
@@ -56,12 +53,27 @@ export function WidgetManager({
                 <span key={permission}>{permission}</span>
               ))}
             </div>
+            {getWidgetContributions(widget).length > 0 && (
+              <div className="contribution-row">
+                {getWidgetContributions(widget).map((contribution) => (
+                  <span key={`${contribution.slot}:${contribution.id}`}>{contribution.slot}</span>
+                ))}
+              </div>
+            )}
             <div className="widget-actions">
-              <button className={widget.enabled ? "toggle-on" : "toggle-off"} onClick={() => onToggle(widget)}>
-                {widget.enabled ? <Pause size={16} /> : <Play size={16} />}
-                {widget.enabled ? "暂停" : "启用"}
-              </button>
-              <button className="icon-button" disabled={widget.builtIn} title="卸载挂件" onClick={() => onUninstall(widget)}>
+              <div className="widget-action-group">
+                <button className={widget.record.enabled ? "toggle-on" : "toggle-off"} onClick={() => onToggle(widget.record)}>
+                  {widget.record.enabled ? <Pause size={16} /> : <Play size={16} />}
+                  {widget.record.enabled ? "暂停" : "启用"}
+                </button>
+                {getWidgetContributions(widget, "widget.action").map((contribution) => (
+                  <button className="ghost-button compact-button" disabled={!widget.record.enabled} key={contribution.id} onClick={() => onOpen(widget, contribution)}>
+                    <ExternalLink size={15} />
+                    {contribution.label}
+                  </button>
+                ))}
+              </div>
+              <button className="icon-button" disabled={widget.record.builtIn} title="卸载挂件" onClick={() => onUninstall(widget.record)}>
                 <Trash2 size={16} />
               </button>
             </div>

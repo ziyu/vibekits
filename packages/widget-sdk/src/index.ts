@@ -1,16 +1,23 @@
-import type { WidgetCallEnvelope, WidgetInstallRecord, WidgetManifest, WidgetPermission } from "@working-kit/shared";
+import type {
+  WidgetCallEnvelope,
+  WidgetContributionDescriptor,
+  WidgetInstallRecord,
+  WidgetManifest,
+  WidgetPermission,
+  WidgetSurfaceManifest
+} from "@working-kit/shared";
 
-export interface WorkingKitBridge {
+export interface WidgetHostBridge {
   invoke<TResult = unknown, TPayload = unknown>(envelope: WidgetCallEnvelope<TPayload>): Promise<TResult>;
 }
 
 export interface WidgetClientOptions {
   widgetId: string;
-  bridge?: WorkingKitBridge;
+  bridge?: WidgetHostBridge;
   requestTimeoutMs?: number;
 }
 
-export interface WorkingKitWidgetClient {
+export interface WidgetHostClient {
   storage: {
     get<TValue = unknown>(key: string): Promise<TValue | null>;
     set<TValue = unknown>(key: string, value: TValue): Promise<void>;
@@ -139,6 +146,31 @@ export interface WidgetRuntime {
   window: WidgetWindowService;
 }
 
+export interface WidgetModuleSurface extends WidgetSurfaceManifest {
+  id: string;
+}
+
+export interface WidgetModuleHostWidget {
+  id: string;
+  name: string;
+  version: string;
+  manifest: WidgetManifest;
+}
+
+export interface WidgetModuleMountContext {
+  baseUrl: string;
+  container: HTMLElement;
+  contribution?: WidgetContributionDescriptor;
+  route?: WidgetRoute;
+  runtime: WidgetRuntime;
+  surface: WidgetModuleSurface;
+  widget: WidgetModuleHostWidget;
+}
+
+export type WidgetModuleCleanup = void | (() => void);
+
+export type WidgetModuleMount = (context: WidgetModuleMountContext) => WidgetModuleCleanup;
+
 export type OverlayRoute =
   | { kind: "control" }
   | { kind: "widget"; segments: string[]; params: URLSearchParams };
@@ -210,14 +242,14 @@ export function getWidgetOverlaySegments(
 
 declare global {
   interface Window {
-    __WORKING_KIT__?: WorkingKitBridge;
+    __WIDGET_HOST__?: WidgetHostBridge;
   }
 }
 
-export function createWidgetClient(options: WidgetClientOptions): WorkingKitWidgetClient {
-  const bridge = options.bridge ?? globalThis.window?.__WORKING_KIT__;
+export function createWidgetClient(options: WidgetClientOptions): WidgetHostClient {
+  const bridge = options.bridge ?? globalThis.window?.__WIDGET_HOST__;
   if (!bridge) {
-    throw new Error("Working Kit bridge is not available");
+    throw new Error("Widget host bridge is not available");
   }
 
   const call = <TResult, TPayload>(

@@ -26,6 +26,7 @@ fn main() {
             plugins::install_widget_from_path,
             plugins::uninstall_widget,
             plugins::set_widget_enabled,
+            plugins::read_widget_entry,
             widget_api::widget_storage_get,
             widget_api::widget_storage_set,
             widget_api::widget_storage_delete,

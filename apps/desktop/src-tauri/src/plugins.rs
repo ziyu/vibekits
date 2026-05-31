@@ -9,7 +9,7 @@ use tauri::AppHandle;
 
 use crate::{
     ids::safe_widget_id,
-    models::{WidgetInstallRecord, WidgetManifest},
+    models::{WidgetEntryDocument, WidgetInstallRecord, WidgetManifest},
     storage::{ensure_app_dir, read_registry, write_registry},
 };
 
@@ -17,6 +17,16 @@ const PLUGINS_DIR: &str = "plugins";
 const DATA_DIR: &str = "widget-data";
 const ALLOWED_PERMISSIONS: &[&str] =
     &["storage", "schedule", "overlay", "notification", "settings"];
+const ALLOWED_CONTRIBUTION_SLOTS: &[&str] = &[
+    "background",
+    "dashboard.hero",
+    "dashboard.card",
+    "overlay.route",
+    "settings.section",
+    "nav.tab",
+    "widget.action",
+];
+const ALLOWED_SURFACE_RENDERERS: &[&str] = &["iframe", "module", "react-module"];
 
 #[tauri::command]
 pub(crate) fn list_installed_plugins(app: AppHandle) -> Result<Vec<WidgetInstallRecord>, String> {
@@ -126,6 +136,49 @@ pub(crate) fn set_widget_enabled(
     write_registry(&app, &registry)
 }
 
+#[tauri::command]
+pub(crate) fn read_widget_entry(
+    app: AppHandle,
+    widget_id: String,
+    surface: Option<String>,
+) -> Result<WidgetEntryDocument, String> {
+    let registry = read_registry(&app)?;
+    let record = registry
+        .iter()
+        .find(|item| item.manifest.id == widget_id)
+        .ok_or("widget is not installed")?;
+
+    if !record.enabled {
+        return Err("widget is disabled".into());
+    }
+    if record.built_in {
+        return Err("built-in widgets are rendered by bundled modules".into());
+    }
+    let entry = resolve_surface_entry(&record.manifest, surface.as_deref())?;
+    if entry.starts_with('/') || entry.contains("..") {
+        return Err("manifest entry must stay inside the widget package".into());
+    }
+
+    let app_dir = ensure_app_dir(&app)?;
+    let plugin_dir = app_dir.join(PLUGINS_DIR).join(safe_widget_id(&widget_id));
+    let entry_path = plugin_dir.join(entry);
+    let plugin_root = fs::canonicalize(&plugin_dir).map_err(to_string)?;
+    let entry_path = fs::canonicalize(&entry_path).map_err(to_string)?;
+
+    if !entry_path.starts_with(&plugin_root) {
+        return Err("widget entry escapes package directory".into());
+    }
+
+    let base_path = entry_path
+        .parent()
+        .ok_or("widget entry has no parent directory")?
+        .to_string_lossy()
+        .to_string();
+    let html = fs::read_to_string(entry_path).map_err(to_string)?;
+
+    Ok(WidgetEntryDocument { html, base_path })
+}
+
 pub(crate) fn authorize(app: &AppHandle, widget_id: &str, permission: &str) -> Result<(), String> {
     if widget_id.starts_with("com.workingkit.") {
         return Ok(());
@@ -198,15 +251,72 @@ fn validate_manifest(manifest: &WidgetManifest) -> Result<(), String> {
             return Err(format!("unsupported permission: {}", permission));
         }
     }
-    if manifest.default_window.width <= 0.0 || manifest.default_window.height <= 0.0 {
+    for (surface_id, surface) in &manifest.surfaces {
+        if !is_valid_surface_id(surface_id) {
+            return Err(format!("surface id is invalid: {}", surface_id));
+        }
+        if surface.entry.starts_with('/') || surface.entry.contains("..") {
+            return Err("surface entry must stay inside the widget package".into());
+        }
+        if let Some(renderer) = &surface.renderer {
+            if !ALLOWED_SURFACE_RENDERERS.contains(&renderer.as_str()) {
+                return Err(format!("unsupported surface renderer: {}", renderer));
+            }
+        }
+        if let Some(window) = &surface.window {
+            validate_window(window)?;
+        }
+    }
+    for contribution in &manifest.contributions {
+        if contribution.id.trim().is_empty()
+            || contribution.label.trim().is_empty()
+            || contribution.surface.trim().is_empty()
+        {
+            return Err("contribution id, label, and surface are required".into());
+        }
+        if !ALLOWED_CONTRIBUTION_SLOTS.contains(&contribution.slot.as_str()) {
+            return Err(format!("unsupported contribution slot: {}", contribution.slot));
+        }
+        if contribution.surface.starts_with('/') || contribution.surface.contains("..") {
+            return Err("contribution surface must stay inside the widget package".into());
+        }
+    }
+    validate_window(&manifest.default_window)?;
+    Ok(())
+}
+
+fn validate_window(window: &crate::models::WidgetWindowDefaults) -> Result<(), String> {
+    if window.width <= 0.0 || window.height <= 0.0 {
         return Err("default window size must be positive".into());
     }
     Ok(())
 }
 
+fn resolve_surface_entry(manifest: &WidgetManifest, surface: Option<&str>) -> Result<String, String> {
+    let surface = surface.unwrap_or("main");
+    if let Some(surface_manifest) = manifest.surfaces.get(surface) {
+        return Ok(surface_manifest.entry.clone());
+    }
+    if surface == "main" || surface == "entry" {
+        return Ok(manifest.entry.clone());
+    }
+    Err(format!("widget surface was not found: {}", surface))
+}
+
 fn is_valid_widget_id(id: &str) -> bool {
     let bytes = id.as_bytes();
     if bytes.len() < 3 || bytes.len() > 64 {
+        return false;
+    }
+    bytes.iter().all(|byte| {
+        byte.is_ascii_lowercase() || byte.is_ascii_digit() || *byte == b'.' || *byte == b'-'
+    }) && bytes.first().is_some_and(u8::is_ascii_alphanumeric)
+        && bytes.last().is_some_and(u8::is_ascii_alphanumeric)
+}
+
+fn is_valid_surface_id(id: &str) -> bool {
+    let bytes = id.as_bytes();
+    if bytes.is_empty() || bytes.len() > 64 {
         return false;
     }
     bytes.iter().all(|byte| {

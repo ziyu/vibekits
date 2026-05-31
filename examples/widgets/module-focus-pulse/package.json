@@ -1,0 +1,15 @@
+{
+  "name": "module-focus-pulse-widget",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.1.2",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "package:widget": "pnpm build && node scripts/package-widget.mjs"
+  },
+  "devDependencies": {
+    "@working-kit/widget-sdk": "link:../../../packages/widget-sdk",
+    "typescript": "^5.9.0"
+  }
+}

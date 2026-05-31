@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.breath-break",
+  "name": "Breath Break",
+  "version": "1.0.0",
+  "description": "A third-party micro break widget that guides a short breathing reset.",
+  "author": "Working Kit Example Studio",
+  "entry": "index.html",
+  "icon": "wind",
+  "permissions": ["storage", "settings", "schedule", "notification", "overlay"],
+  "surfaces": {
+    "main": {
+      "entry": "index.html",
+      "renderer": "iframe"
+    },
+    "settings": {
+      "entry": "index.html",
+      "renderer": "iframe"
+    },
+    "toast": {
+      "entry": "index.html",
+      "renderer": "iframe",
+      "window": {
+        "kind": "overlay",
+        "width": 380,
+        "height": 220,
+        "position": "bottom-right",
+        "transparent": true,
+        "clickThrough": false
+      }
+    }
+  },
+  "contributions": [
+    {
+      "id": "dashboard",
+      "slot": "dashboard.card",
+      "label": "Micro breathing reset",
+      "surface": "main"
+    },
+    {
+      "id": "settings",
+      "slot": "settings.section",
+      "label": "Breath Break settings",
+      "surface": "settings"
+    },
+    {
+      "id": "tab",
+      "slot": "nav.tab",
+      "label": "Breaks",
+      "surface": "main",
+      "icon": "wind"
+    },
+    {
+      "id": "toast",
+      "slot": "overlay.route",
+      "label": "Break reminder",
+      "surface": "toast"
+    },
+    {
+      "id": "open",
+      "slot": "widget.action",
+      "label": "Open break panel",
+      "surface": "toast"
+    }
+  ],
+  "defaultWindow": {
+    "kind": "overlay",
+    "width": 380,
+    "height": 220,
+    "position": "bottom-right",
+    "transparent": true,
+    "clickThrough": false
+  },
+  "settingsSchema": {
+    "intervalMinutes": {
+      "type": "number",
+      "default": 50,
+      "minimum": 15,
+      "maximum": 120,
+      "title": "Break interval in minutes"
+    },
+    "cycles": {
+      "type": "number",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 8,
+      "title": "Breathing cycles"
+    },
+    "message": {
+      "type": "string",
+      "default": "Drop your shoulders. Breathe once before the next thing.",
+      "title": "Prompt message"
+    }
+  }
+}

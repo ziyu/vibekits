@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.module-focus-pulse",
+  "name": "Module Focus Pulse",
+  "version": "1.0.0",
+  "description": "A zip-installed ES module widget that contributes a dashboard card, tab, settings, action, and overlay.",
+  "author": "Working Kit Example Studio",
+  "entry": "dist/module.js",
+  "icon": "sparkles",
+  "permissions": ["storage", "settings", "overlay", "notification"],
+  "defaultWindow": {
+    "kind": "overlay",
+    "width": 420,
+    "height": 240,
+    "position": "bottom-right",
+    "transparent": true,
+    "clickThrough": false
+  },
+  "settingsSchema": {
+    "targetMinutes": {
+      "type": "number",
+      "default": 25,
+      "minimum": 5,
+      "maximum": 120
+    }
+  },
+  "surfaces": {
+    "main": {
+      "entry": "dist/module.js",
+      "renderer": "module"
+    },
+    "settings": {
+      "entry": "dist/module.js",
+      "renderer": "module"
+    },
+    "pulse": {
+      "entry": "dist/module.js",
+      "renderer": "module",
+      "window": {
+        "kind": "overlay",
+        "width": 420,
+        "height": 240,
+        "position": "bottom-right",
+        "transparent": true,
+        "clickThrough": false
+      }
+    }
+  },
+  "contributions": [
+    {
+      "id": "dashboard",
+      "slot": "dashboard.card",
+      "label": "Focus pulse",
+      "surface": "main",
+      "icon": "sparkles"
+    },
+    {
+      "id": "focus-tab",
+      "slot": "nav.tab",
+      "label": "Focus Pulse",
+      "surface": "main",
+      "icon": "sparkles"
+    },
+    {
+      "id": "focus-settings",
+      "slot": "settings.section",
+      "label": "Module Focus Pulse",
+      "surface": "settings",
+      "icon": "settings"
+    },
+    {
+      "id": "pulse-overlay",
+      "slot": "overlay.route",
+      "label": "Focus Pulse Overlay",
+      "surface": "pulse",
+      "icon": "sparkles"
+    },
+    {
+      "id": "open-pulse",
+      "slot": "widget.action",
+      "label": "Open pulse",
+      "surface": "pulse",
+      "icon": "external-link"
+    }
+  ]
+}

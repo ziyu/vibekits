@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Breath Break</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        --ink: #172026;
+        --muted: #64727d;
+        --surface: rgba(255, 255, 255, 0.94);
+        --line: rgba(23, 32, 38, 0.14);
+        --accent: #1d8f7b;
+        --accent-strong: #126c60;
+        --sun: #ffbd54;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        align-items: center;
+        background: transparent;
+        color: var(--ink);
+        display: flex;
+        justify-content: center;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      .widget {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: 0 18px 42px rgba(32, 42, 46, 0.18);
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 96px 1fr;
+        min-height: 184px;
+        padding: 18px;
+        width: 356px;
+      }
+
+      .orb-wrap {
+        align-items: center;
+        display: flex;
+        justify-content: center;
+      }
+
+      .orb {
+        align-items: center;
+        animation: breathe 6s ease-in-out infinite;
+        background:
+          radial-gradient(circle at 36% 28%, rgba(255, 255, 255, 0.9), transparent 27%),
+          radial-gradient(circle at 66% 72%, rgba(255, 189, 84, 0.68), transparent 32%),
+          #78d7c4;
+        border: 2px solid rgba(18, 108, 96, 0.24);
+        border-radius: 999px;
+        color: var(--accent-strong);
+        display: flex;
+        font-size: 12px;
+        font-weight: 800;
+        height: 74px;
+        justify-content: center;
+        letter-spacing: 0;
+        text-transform: uppercase;
+        width: 74px;
+      }
+
+      .content {
+        min-width: 0;
+      }
+
+      .topline {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      h1 {
+        font-size: 18px;
+        line-height: 1.15;
+        margin: 0;
+      }
+
+      .count {
+        background: rgba(29, 143, 123, 0.1);
+        border: 1px solid rgba(29, 143, 123, 0.18);
+        border-radius: 999px;
+        color: var(--accent-strong);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 8px;
+      }
+
+      p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+        margin: 0 0 14px;
+      }
+
+      .meter {
+        background: rgba(23, 32, 38, 0.08);
+        border-radius: 999px;
+        height: 8px;
+        margin-bottom: 14px;
+        overflow: hidden;
+      }
+
+      .meter span {
+        background: linear-gradient(90deg, var(--accent), var(--sun));
+        border-radius: inherit;
+        display: block;
+        height: 100%;
+        transition: width 180ms ease;
+        width: 0%;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 800;
+        min-height: 34px;
+        padding: 8px 12px;
+      }
+
+      .primary {
+        background: var(--ink);
+        color: white;
+      }
+
+      .ghost {
+        background: rgba(23, 32, 38, 0.08);
+        color: var(--ink);
+      }
+
+      @keyframes breathe {
+        0%,
+        100% {
+          transform: scale(0.84);
+        }
+
+        50% {
+          transform: scale(1.1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="widget" aria-label="Breath Break widget">
+      <div class="orb-wrap">
+        <div class="orb" id="phase">in</div>
+      </div>
+      <section class="content">
+        <div class="topline">
+          <h1>Breath Break</h1>
+          <span class="count" id="count">0 done</span>
+        </div>
+        <p id="message">Drop your shoulders. Breathe once before the next thing.</p>
+        <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+        <div class="actions">
+          <button class="primary" id="complete">Complete</button>
+          <button class="ghost" id="later">Later</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const widgetId = "com.example.breath-break";
+      const defaults = {
+        cycles: 3,
+        intervalMinutes: 50,
+        message: "Drop your shoulders. Breathe once before the next thing."
+      };
+
+      const state = {
+        completed: 0,
+        step: 0
+      };
+
+      const phase = document.querySelector("#phase");
+      const count = document.querySelector("#count");
+      const meter = document.querySelector("#meter");
+      const message = document.querySelector("#message");
+      const complete = document.querySelector("#complete");
+      const later = document.querySelector("#later");
+
+      init();
+
+      async function init() {
+        const settings = await readSettings();
+        const completed = await invoke("storage", "get", { key: "completed" });
+        if (typeof completed === "number" && Number.isFinite(completed)) {
+          state.completed = completed;
+        }
+
+        message.textContent = settings.message || defaults.message;
+        render(settings);
+
+        window.setInterval(() => {
+          state.step = (state.step + 1) % (settings.cycles * 2);
+          render(settings);
+        }, 3000);
+
+        complete.addEventListener("click", async () => {
+          state.completed += 1;
+          await invoke("storage", "set", { key: "completed", value: state.completed });
+          await invoke("notification", "send", {
+            title: "Breath Break complete",
+            body: "Nice reset. Back to work with a little more oxygen."
+          });
+          render(settings);
+        });
+
+        later.addEventListener("click", async () => {
+          await invoke("schedule", "create", {
+            id: "breath-break-later",
+            title: "Breath Break",
+            everyMinutes: settings.intervalMinutes
+          });
+          await invoke("overlay", "hide", { label: "breath-break" });
+        });
+      }
+
+      function render(settings) {
+        const totalSteps = settings.cycles * 2;
+        const isInhale = state.step % 2 === 0;
+        phase.textContent = isInhale ? "in" : "out";
+        count.textContent = `${state.completed} done`;
+        meter.style.width = `${Math.round(((state.step + 1) / totalSteps) * 100)}%`;
+      }
+
+      async function readSettings() {
+        const bridgeSettings = await invoke("settings", "get", { key: "preferences" });
+        if (bridgeSettings && typeof bridgeSettings === "object") {
+          return { ...defaults, ...bridgeSettings };
+        }
+        return defaults;
+      }
+
+      async function invoke(capability, method, payload) {
+        const bridge = window.__WIDGET_HOST__;
+        if (!bridge || typeof bridge.invoke !== "function") return null;
+
+        try {
+          return await bridge.invoke({
+            id: crypto.randomUUID(),
+            widgetId,
+            capability,
+            method,
+            payload
+          });
+        } catch (error) {
+          console.warn(`[${widgetId}] ${capability}.${method} failed`, error);
+          return null;
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BellRing, PackagePlus, Settings, Sparkles } from "lucide-react";
+import { BellRing, PackagePlus, Settings, Sparkles, X } from "lucide-react";
 import type { WidgetInstallRecord } from "@working-kit/shared";
 import type { WidgetHostInfo, WidgetOverlayInstance } from "@working-kit/widget-sdk";
 import { NavButton } from "../components/NavButton";
@@ -7,7 +7,6 @@ import { defaultSettings, STORAGE_KEYS } from "../constants";
 import { Dashboard } from "../features/dashboard/Dashboard";
 import { SettingsPanel } from "../features/settings/SettingsPanel";
 import { WidgetManager } from "../features/widgets/WidgetManager";
-import { createDemoPluginRecord } from "../lib/demoPlugin";
 import {
   getNativeAutostart,
   installNativePluginFromPath,
@@ -21,12 +20,13 @@ import { loadJson, saveJson } from "../lib/storage";
 import type { AppSettings, TabId } from "../types";
 import {
   builtInWidgetRecords,
-  getWidgetBackgrounds,
-  getWidgetDashboardCards,
-  getWidgetDashboardHeroes,
-  getWidgetSettingsSections,
   getWidgetTabs,
+  openWidgetSurface,
+  renderSlot,
   renderWidgetOverlayInstance,
+  resolveWidgets,
+  WidgetSurface,
+  type ResolvedWidget,
   type WidgetRenderContext
 } from "../widgets/registry";
 import { createDesktopWidgetRuntime } from "../widgets/runtime";
@@ -36,6 +36,10 @@ export function ControlCenter() {
   const [localPlugins, setLocalPlugins] = useState<WidgetInstallRecord[]>(() => loadJson(STORAGE_KEYS.widgets, []));
   const [settings, setSettings] = useState<AppSettings>(() => loadJson(STORAGE_KEYS.settings, defaultSettings));
   const [webOverlays, setWebOverlays] = useState<WidgetOverlayInstance[]>([]);
+  const [surfacePreview, setSurfacePreview] = useState<{
+    widget: ResolvedWidget;
+    contribution?: ResolvedWidget["contributions"][number];
+  } | null>(null);
 
   const allWidgets = useMemo(() => mergeWidgets(builtInWidgetRecords, localPlugins), [localPlugins]);
   const enabledWidgetIds = useMemo(
@@ -88,11 +92,7 @@ export function ControlCenter() {
     }),
     [addWebOverlay, closeWebOverlay, enabledWidgetIds, hostInfo]
   );
-
-  const importDemoPlugin = () => {
-    const demo = createDemoPluginRecord();
-    setLocalPlugins((current) => mergeWidgets(current, [demo]));
-  };
+  const resolvedWidgets = useMemo(() => resolveWidgets(allWidgets, renderContext), [allWidgets, renderContext]);
 
   const importNativePlugin = async (kind: "folder" | "zip") => {
     const plugin = await installNativePluginFromPath(kind);
@@ -124,12 +124,25 @@ export function ControlCenter() {
     await setNativeAutostart(enabled);
   };
 
-  const widgetTabs = getWidgetTabs(renderContext);
+  const openWidget = useCallback(async (
+    widget: ResolvedWidget,
+    contribution?: ResolvedWidget["contributions"][number]
+  ) => {
+    try {
+      const opened = await openWidgetSurface(widget, contribution);
+      if (!opened) setSurfacePreview({ widget, contribution });
+    } catch (error) {
+      console.warn("Failed to open widget surface", error);
+      setSurfacePreview({ widget, contribution });
+    }
+  }, []);
+
+  const widgetTabs = getWidgetTabs(resolvedWidgets, renderContext);
   const activeWidgetTab = widgetTabs.find((tab) => tab.id === activeTab);
-  const widgetDashboardHeroes = getWidgetDashboardHeroes(renderContext);
-  const widgetDashboardCards = getWidgetDashboardCards(renderContext);
-  const widgetSettingsSections = getWidgetSettingsSections(renderContext);
-  const widgetBackgrounds = getWidgetBackgrounds(renderContext);
+  const widgetDashboardHeroes = renderSlot(resolvedWidgets, "dashboard.hero", renderContext, openWidget);
+  const widgetDashboardCards = renderSlot(resolvedWidgets, "dashboard.card", renderContext, openWidget);
+  const widgetSettingsSections = renderSlot(resolvedWidgets, "settings.section", renderContext, openWidget);
+  const widgetBackgrounds = renderSlot(resolvedWidgets, "background", renderContext, openWidget);
 
   useEffect(() => {
     const isCoreTab = activeTab === "dashboard" || activeTab === "widgets" || activeTab === "settings";
@@ -184,9 +197,9 @@ export function ControlCenter() {
 
         {activeTab === "widgets" && (
           <WidgetManager
-            widgets={allWidgets}
-            onImportDemo={importDemoPlugin}
+            widgets={resolvedWidgets}
             onImportNative={importNativePlugin}
+            onOpen={openWidget}
             onToggle={toggleWidget}
             onUninstall={uninstallWidget}
           />
@@ -206,8 +219,32 @@ export function ControlCenter() {
 
       {widgetBackgrounds}
       {webOverlays.map((overlay) => (
-        <div key={overlay.overlayId}>{renderWidgetOverlayInstance(overlay, renderContext)}</div>
+        <div key={overlay.overlayId}>{renderWidgetOverlayInstance(overlay, resolvedWidgets, renderContext)}</div>
       ))}
+
+      {surfacePreview && (
+        <div className="external-widget-preview" role="dialog" aria-modal="true">
+          <div className="external-widget-preview-panel" style={{ width: surfacePreview.widget.manifest.defaultWindow.width }}>
+            <div className="external-widget-preview-bar">
+              <strong>{surfacePreview.widget.manifest.name}</strong>
+              <button className="icon-button" title="关闭挂件预览" onClick={() => setSurfacePreview(null)}>
+                <X size={16} />
+              </button>
+            </div>
+            <div
+              className="external-widget-preview-body"
+              style={{ height: surfacePreview.widget.manifest.defaultWindow.height }}
+            >
+              <WidgetSurface
+                contribution={surfacePreview.contribution}
+                runtime={renderContext.getRuntime(surfacePreview.widget.manifest.id)}
+                widget={surfacePreview.widget}
+                onClose={() => setSurfacePreview(null)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -46,7 +46,7 @@ Overlay windows must be transparent, borderless, always-on-top, skipped from the
 
 ## Widget UI Contributions
 
-The detailed widget contribution design is in [Widget Contribution Architecture](./widget-contribution-architecture.md). The short version: the SDK owns platform protocol only, widget packages own their own domain types and state, and the desktop host renders generic slots.
+The detailed widget contribution design is in [Widget Contribution Architecture](./widget-contribution-architecture.md). The source-agnostic runtime target is in [Unified Widget Runtime](./unified-widget-runtime.md). The short version: the SDK owns platform protocol only, widget packages own their own domain types and state, and the desktop host renders generic slots through one unified pipeline.
 
 The host renders widget UI through contribution points instead of importing concrete widget screens. A widget contribution can provide:
 
@@ -57,14 +57,14 @@ The host renders widget UI through contribution points instead of importing conc
 - Browser-preview overlay instances.
 - Desktop overlay route renderers for `#/overlay/...` windows.
 
-The runtime contract lives in `packages/widget-sdk`, React contribution helpers live in `packages/widget-react`, and the host registry lives in `apps/desktop/src/widgets/registry.tsx`. Built-in widget UI lives in independent workspace packages under `widgets/<widget-name>`; `ControlCenter.tsx` and `App.tsx` should only call registry helpers such as `getWidgetDashboardCards`, `getWidgetTabs`, `getWidgetBackgrounds`, and `renderWidgetOverlay`.
+The runtime contract lives in `packages/widget-sdk`, React contribution helpers live in `packages/widget-react`, and the host registry lives in `apps/desktop/src/widgets/registry.tsx`. Built-in widget UI lives in independent workspace packages under `widgets/<widget-name>`; `ControlCenter.tsx` and `App.tsx` should only call registry helpers such as `resolveWidgets`, `renderSlot`, `getWidgetTabs`, and `renderWidgetOverlayRoute`.
 
 Widget UI is registered as a `WidgetModule`:
 
 - `manifest`: the widget identity, permissions, and package metadata.
 - `activate`: returns generic slot contributions for a scoped widget runtime.
 
-This separation mirrors the future external-widget loading path: the host validates and owns records, while each widget package exports a contribution object keyed by its manifest ID. A built-in widget is organized like an external package:
+This separation mirrors the external-widget loading path: the host validates and owns records, while each widget package exports or declares contribution descriptors keyed by its manifest ID. A built-in widget is organized like an external package:
 
 ```text
 widgets/<widget-slug>
@@ -73,11 +73,13 @@ widgets/<widget-slug>
   src/index.tsx          Manifest, install record, WidgetModule, and surfaces
 ```
 
-The desktop app must not import concrete widget UI files. It imports the aggregate `@working-kit/builtin-widgets` package today; a future external widget loader should produce the same `WidgetModule` shape from packages outside this repository.
+The desktop app must not import concrete widget UI files. It imports the aggregate `@working-kit/builtin-widgets` package today, but that package is only a bundled source adapter input. Installed zip widgets and bundled widgets must both normalize to the same resolved widget shape before the host renders dashboard cards, settings sections, nav tabs, background tasks, or overlay routes.
+
+Do not add source-specific helpers such as `getExternalDashboardCards` or `getBuiltInWidgetTabs`. Source-specific behavior belongs only in widget source adapters. The rest of the host should call generic slot functions such as `renderSlot("dashboard.card")`, `renderSlot("settings.section")`, and `renderOverlayRoute(route)`.
 
 Desktop overlay routes use a namespaced shape: `#/overlay/widget/<widget-id>/<surface>/...`. Each widget owns its route segments through the contribution `overlay` hook; the host only parses the generic route.
 
-Installed widget records still come from manifests, and enabled state controls whether a contribution is visible. The current MVP has package-backed UI contributions for built-in widgets; imported third-party widgets can be installed and managed, with richer third-party UI contribution loading left for the next plugin runtime step.
+Installed widget records still come from manifests, and enabled state controls whether a contribution is visible. Built-in and installed widgets must not diverge into different feature tiers. External widgets should be able to contribute dashboard surfaces, settings sections, nav tabs, background tasks, actions, and overlay routes through the same model as built-in widgets.
 
 ## Frontend Boundaries
 

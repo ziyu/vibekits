@@ -2,6 +2,8 @@
 
 This document defines the target architecture for Working Kit widgets. It is intentionally stricter than the current MVP code because it describes the shape we need before supporting many built-in widgets and external widget packages.
 
+For the source-agnostic runtime plan that makes built-in and external widgets share the same implementation path, see [Unified Widget Runtime](./unified-widget-runtime.md).
+
 ## Core Problem
 
 The desktop host must not grow a field, action, or type every time a widget is added.
@@ -287,7 +289,7 @@ If a fifth built-in widget is added, the expected change is:
 
 ## External Widget Loading
 
-External widgets should eventually resolve to the same `WidgetModule` shape. The loading path can differ by runtime maturity:
+External widgets should resolve to the same normalized widget shape as built-in widgets. The loading path can differ by runtime maturity:
 
 1. MVP: local package bundles installed from folder or zip.
 2. Later: signed bundles with prebuilt JS assets.
@@ -297,10 +299,12 @@ Regardless of loading source, the host receives:
 
 ```ts
 WidgetInstallRecord
-WidgetModule
+ResolvedWidget
 ```
 
 The host should not care whether the module came from `widgets/builtin`, a local folder, or a downloaded package.
+
+The host must not give external widgets a reduced contribution path. External widgets must be able to contribute dashboard cards, settings sections, nav tabs, background tasks, widget actions, and overlay routes through the same slot renderer as built-in widgets.
 
 ## Storage Model
 

@@ -8,6 +8,22 @@ export const WIDGET_PERMISSIONS = [
 
 export type WidgetPermission = (typeof WIDGET_PERMISSIONS)[number];
 
+export const WIDGET_CONTRIBUTION_SLOTS = [
+  "background",
+  "dashboard.hero",
+  "dashboard.card",
+  "overlay.route",
+  "settings.section",
+  "nav.tab",
+  "widget.action"
+] as const;
+
+export type WidgetContributionSlot = (typeof WIDGET_CONTRIBUTION_SLOTS)[number];
+
+export const WIDGET_SURFACE_RENDERERS = ["iframe", "module", "react-module"] as const;
+
+export type WidgetSurfaceRenderer = (typeof WIDGET_SURFACE_RENDERERS)[number];
+
 export type WidgetWindowPosition =
   | "center-flyover"
   | "bottom-left"
@@ -25,6 +41,7 @@ export interface WidgetWindowDefaults {
 }
 
 export interface WidgetManifest {
+  schemaVersion?: number;
   id: string;
   name: string;
   version: string;
@@ -35,11 +52,31 @@ export interface WidgetManifest {
   permissions: WidgetPermission[];
   defaultWindow: WidgetWindowDefaults;
   settingsSchema: Record<string, unknown>;
+  surfaces?: Record<string, WidgetSurfaceManifest>;
+  contributions?: WidgetContributionDescriptor[];
 }
+
+export interface WidgetSurfaceManifest {
+  entry: string;
+  renderer?: WidgetSurfaceRenderer;
+  window?: WidgetWindowDefaults;
+}
+
+export interface WidgetContributionDescriptor {
+  id: string;
+  slot: WidgetContributionSlot;
+  label: string;
+  surface: string;
+  icon?: string;
+}
+
+export type WidgetContributionManifest = WidgetContributionDescriptor;
+
+export type WidgetSourceKind = "built-in" | "local-folder" | "local-zip";
 
 export interface WidgetInstallRecord {
   manifest: WidgetManifest;
-  source: "built-in" | "local-folder" | "local-zip" | "demo";
+  source: WidgetSourceKind;
   enabled: boolean;
   installedAt: string;
   builtIn: boolean;
@@ -63,6 +100,14 @@ const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 
 export function isWidgetPermission(value: unknown): value is WidgetPermission {
   return typeof value === "string" && WIDGET_PERMISSIONS.includes(value as WidgetPermission);
+}
+
+export function isWidgetContributionSlot(value: unknown): value is WidgetContributionSlot {
+  return typeof value === "string" && WIDGET_CONTRIBUTION_SLOTS.includes(value as WidgetContributionSlot);
+}
+
+export function isWidgetSurfaceRenderer(value: unknown): value is WidgetSurfaceRenderer {
+  return typeof value === "string" && WIDGET_SURFACE_RENDERERS.includes(value as WidgetSurfaceRenderer);
 }
 
 export function validateWidgetManifest(value: unknown): ValidationResult {
@@ -103,10 +148,13 @@ export function validateWidgetManifest(value: unknown): ValidationResult {
   }
 
   validateDefaultWindow(value.defaultWindow, errors);
+  validateSurfaces(value.surfaces, errors);
 
   if (!isRecord(value.settingsSchema)) {
     errors.push("settingsSchema must be an object");
   }
+
+  validateContributions(value.contributions, errors);
 
   return { ok: errors.length === 0, errors };
 }
@@ -148,6 +196,65 @@ function validateDefaultWindow(value: unknown, errors: string[]) {
   }
   if (typeof value.transparent !== "boolean") errors.push("defaultWindow.transparent must be boolean");
   if (typeof value.clickThrough !== "boolean") errors.push("defaultWindow.clickThrough must be boolean");
+}
+
+function validateContributions(value: unknown, errors: string[]) {
+  if (value === undefined) return;
+  if (!Array.isArray(value)) {
+    errors.push("contributions must be an array");
+    return;
+  }
+
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (!isRecord(item)) {
+      errors.push("contribution must be an object");
+      continue;
+    }
+
+    requireString(item, "id", errors);
+    requireString(item, "label", errors);
+    requireString(item, "surface", errors, (surface) => {
+      if (surface.startsWith("/") || surface.includes("..")) {
+        errors.push("contribution surface must be a relative surface name");
+      }
+    });
+
+    if (!isWidgetContributionSlot(item.slot)) {
+      errors.push(`unsupported contribution slot: ${String(item.slot)}`);
+    }
+
+    const key = `${String(item.slot)}:${String(item.id)}`;
+    if (seen.has(key)) errors.push(`duplicate contribution: ${key}`);
+    seen.add(key);
+  }
+}
+
+function validateSurfaces(value: unknown, errors: string[]) {
+  if (value === undefined) return;
+  if (!isRecord(value)) {
+    errors.push("surfaces must be an object");
+    return;
+  }
+
+  for (const [surfaceId, surface] of Object.entries(value)) {
+    if (!/^[a-z0-9][a-z0-9.-]{0,62}[a-z0-9]$|^[a-z0-9]$/.test(surfaceId)) {
+      errors.push(`surface id is invalid: ${surfaceId}`);
+    }
+    if (!isRecord(surface)) {
+      errors.push(`surface must be an object: ${surfaceId}`);
+      continue;
+    }
+    requireString(surface, "entry", errors, (entry) => {
+      if (entry.startsWith("/") || entry.includes("..")) {
+        errors.push("surface entry must be a relative path inside the widget package");
+      }
+    });
+    if (surface.renderer !== undefined && !isWidgetSurfaceRenderer(surface.renderer)) {
+      errors.push(`unsupported surface renderer: ${String(surface.renderer)}`);
+    }
+    if (surface.window !== undefined) validateDefaultWindow(surface.window, errors);
+  }
 }
 
 function requireString(

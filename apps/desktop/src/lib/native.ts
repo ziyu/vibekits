@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import {
@@ -43,6 +43,23 @@ export async function uninstallNativePlugin(widgetId: string): Promise<void> {
 export async function setNativePluginEnabled(widgetId: string, enabledValue: boolean): Promise<void> {
   if (!isTauriRuntime()) return;
   await invoke("set_widget_enabled", { widgetId, enabled: enabledValue });
+}
+
+interface NativeWidgetEntryDocument {
+  html: string;
+  basePath: string;
+}
+
+export interface WidgetEntryDocument {
+  html: string;
+  baseUrl: string;
+}
+
+export async function readNativeWidgetEntry(widgetId: string, surface = "main"): Promise<WidgetEntryDocument | null> {
+  if (!isTauriRuntime()) return null;
+  const entry = await invoke<NativeWidgetEntryDocument>("read_widget_entry", { widgetId, surface });
+  const baseUrl = convertFileSrc(entry.basePath).replace(/\/?$/, "/");
+  return { html: entry.html, baseUrl };
 }
 
 export interface NativeOverlayOptions {
