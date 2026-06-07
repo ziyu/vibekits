@@ -1,0 +1,20 @@
+{
+  "widgets": [
+    {
+      "id": "com.workingkit.flight-prompt",
+      "package": "widgets/flight-prompt"
+    },
+    {
+      "id": "com.workingkit.hydration",
+      "package": "widgets/hydration"
+    },
+    {
+      "id": "com.workingkit.standup",
+      "package": "widgets/standup"
+    },
+    {
+      "id": "com.workingkit.sticky-notes",
+      "package": "widgets/sticky-notes"
+    }
+  ]
+}

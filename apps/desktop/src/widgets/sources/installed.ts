@@ -1,22 +1,16 @@
 import type { WidgetInstallRecord, WidgetSurfaceManifest } from "@working-kit/shared";
 import { readNativeWidgetEntry } from "../../lib/native";
-import { getRegisteredWidgetModule, resolveRegisteredModuleWidget } from "./bundled";
 import type { ResolvedWidget, ResolvedWidgetContribution, ResolvedWidgetSurface, WidgetRenderContext } from "../types";
 
 export function resolveInstalledWidgets(records: WidgetInstallRecord[], context: WidgetRenderContext): ResolvedWidget[] {
+  void context;
   return records
-    .filter((record) => !record.builtIn)
-    .map((record) => {
-      if (getRegisteredWidgetModule(record.manifest.id)) {
-        return resolveRegisteredModuleWidget(record, context);
-      }
-      return {
-        record,
-        manifest: record.manifest,
-        surfaces: toInstalledSurfaces(record),
-        contributions: toInstalledContributions(record)
-      };
-    });
+    .map((record) => ({
+      record,
+      manifest: record.manifest,
+      surfaces: toInstalledSurfaces(record),
+      contributions: toInstalledContributions(record)
+    }));
 }
 
 function toInstalledSurfaces(record: WidgetInstallRecord): Record<string, ResolvedWidgetSurface> {

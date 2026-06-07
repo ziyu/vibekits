@@ -18,11 +18,13 @@ fn main() {
             None,
         ))
         .setup(|app| {
+            plugins::sync_preinstalled_widgets_inner(app.handle())?;
             tray::setup_tray(app)?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             plugins::list_installed_plugins,
+            plugins::sync_preinstalled_widgets,
             plugins::install_widget_from_path,
             plugins::uninstall_widget,
             plugins::set_widget_enabled,

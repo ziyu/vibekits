@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 1420",
     "dev:web": "vite --host 127.0.0.1 --port 1420",
+    "build:preinstalled": "pnpm --dir ../.. build:preinstalled",
     "build": "tsc -p tsconfig.json && vite build",
     "test": "vitest run --exclude=dist/** --passWithNoTests",
     "tauri:dev": "tauri dev",
@@ -16,9 +17,7 @@
     "@tauri-apps/plugin-autostart": "^2.0.0",
     "@tauri-apps/plugin-dialog": "^2.0.0",
     "@tauri-apps/plugin-notification": "^2.0.0",
-    "@working-kit/builtin-widgets": "workspace:*",
     "@working-kit/shared": "workspace:*",
-    "@working-kit/widget-react": "workspace:*",
     "@working-kit/widget-sdk": "workspace:*",
     "lucide-react": "^0.560.0",
     "react": "^19.2.0",

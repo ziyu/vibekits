@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "com.workingkit.hydration",
+  "name": "喝水提醒",
+  "version": "1.0.0",
+  "description": "在左下角轻轻提醒你喝一口水。",
+  "author": "Working Kit",
+  "entry": "dist/module.js",
+  "icon": "droplets",
+  "permissions": ["overlay", "schedule", "storage", "notification", "settings"],
+  "defaultWindow": {
+    "kind": "overlay",
+    "width": 320,
+    "height": 132,
+    "position": "bottom-left",
+    "transparent": true,
+    "clickThrough": false
+  },
+  "settingsSchema": {
+    "intervalMinutes": { "type": "number", "default": 50 },
+    "tone": { "type": "string", "default": "gentle" }
+  },
+  "surfaces": {
+    "main": { "entry": "dist/module.js", "renderer": "module" },
+    "settings": { "entry": "dist/module.js", "renderer": "module" },
+    "background": { "entry": "dist/module.js", "renderer": "module" },
+    "toast": {
+      "entry": "dist/module.js",
+      "renderer": "module",
+      "window": {
+        "kind": "overlay",
+        "width": 380,
+        "height": 124,
+        "position": "bottom-left",
+        "transparent": true,
+        "clickThrough": false
+      }
+    }
+  },
+  "contributions": [
+    { "id": "background", "slot": "background", "label": "喝水提醒后台", "surface": "background", "icon": "droplets" },
+    { "id": "dashboard", "slot": "dashboard.card", "label": "喝水提醒", "surface": "main", "icon": "droplets" },
+    { "id": "settings", "slot": "settings.section", "label": "喝水提醒", "surface": "settings", "icon": "droplets" },
+    { "id": "toast", "slot": "overlay.route", "label": "喝水提醒", "surface": "toast", "icon": "droplets" },
+    { "id": "drink-now", "slot": "widget.action", "label": "喝过了", "surface": "toast", "icon": "droplets" }
+  ]
+}

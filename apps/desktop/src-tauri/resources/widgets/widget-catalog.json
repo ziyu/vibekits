@@ -1,0 +1,28 @@
+{
+  "widgets": [
+    {
+      "id": "com.workingkit.flight-prompt",
+      "version": "1.0.0",
+      "fileName": "com.workingkit.flight-prompt-1.0.0.wk-widget.zip",
+      "sha256": "def9f04f9b1c1d47907e354148d6ef93b9448c184da5fde653927ecf0889b153"
+    },
+    {
+      "id": "com.workingkit.hydration",
+      "version": "1.0.0",
+      "fileName": "com.workingkit.hydration-1.0.0.wk-widget.zip",
+      "sha256": "191dcc016436da107e93267fefaa63d2741a7ba12b073c1664c6f336cf4b30c1"
+    },
+    {
+      "id": "com.workingkit.standup",
+      "version": "1.0.0",
+      "fileName": "com.workingkit.standup-1.0.0.wk-widget.zip",
+      "sha256": "bfaab40d52a356d667f645fcb2ab20f5ad4e3838847e662ebbcfd725ba76df30"
+    },
+    {
+      "id": "com.workingkit.sticky-notes",
+      "version": "1.0.0",
+      "fileName": "com.workingkit.sticky-notes-1.0.0.wk-widget.zip",
+      "sha256": "8d8c8c59e9bc206006102c5abd73d221df10a8f4a900347271e782348738cb94"
+    }
+  ]
+}

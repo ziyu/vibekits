@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter @working-kit/desktop dev",
     "build": "pnpm -r build",
+    "build:preinstalled": "node scripts/build-preinstalled-widgets.mjs",
     "build:web": "pnpm --filter @working-kit/desktop build",
     "test": "pnpm -r test",
     "test:unit": "pnpm -r test",

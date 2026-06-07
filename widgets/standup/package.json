@@ -4,27 +4,13 @@
   "private": true,
   "type": "module",
   "sideEffects": false,
-  "exports": {
-    ".": {
-      "types": "./src/index.tsx",
-      "import": "./src/index.tsx"
-    }
-  },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node ../../scripts/clean-dist.mjs dist && tsc -p tsconfig.json",
+    "package:widget": "pnpm build && node ../../scripts/package-widget.mjs .",
     "test": "vitest run --exclude=dist/** --passWithNoTests"
   },
-  "dependencies": {
-    "@working-kit/shared": "workspace:*",
-    "@working-kit/widget-react": "workspace:*",
-    "@working-kit/widget-sdk": "workspace:*",
-    "lucide-react": "^0.560.0"
-  },
-  "peerDependencies": {
-    "react": "^19.2.0"
-  },
   "devDependencies": {
-    "@types/react": "^19.2.0",
+    "@working-kit/widget-sdk": "workspace:*",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"
   }

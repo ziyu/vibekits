@@ -1,20 +1,24 @@
 use std::{
     fs,
     fs::File,
-    io,
+    io::{self, Read},
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
-use tauri::AppHandle;
+use serde::Deserialize;
+use sha2::{Digest, Sha256};
+use tauri::{path::BaseDirectory, AppHandle, Manager};
 
 use crate::{
     ids::safe_widget_id,
-    models::{WidgetEntryDocument, WidgetInstallRecord, WidgetManifest},
+    models::{PreinstalledWidgetMetadata, WidgetEntryDocument, WidgetInstallRecord, WidgetManifest},
     storage::{ensure_app_dir, read_registry, write_registry},
 };
 
 const PLUGINS_DIR: &str = "plugins";
 const DATA_DIR: &str = "widget-data";
+const PREINSTALLED_SOURCE: &str = "preinstalled-zip";
+const PREINSTALLED_CATALOG: &str = "widget-catalog.json";
 const ALLOWED_PERMISSIONS: &[&str] =
     &["storage", "schedule", "overlay", "notification", "settings"];
 const ALLOWED_CONTRIBUTION_SLOTS: &[&str] = &[
@@ -26,11 +30,62 @@ const ALLOWED_CONTRIBUTION_SLOTS: &[&str] = &[
     "nav.tab",
     "widget.action",
 ];
-const ALLOWED_SURFACE_RENDERERS: &[&str] = &["iframe", "module", "react-module"];
+const ALLOWED_SURFACE_RENDERERS: &[&str] = &["iframe", "module"];
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PreinstalledWidgetCatalog {
+    widgets: Vec<PreinstalledWidgetCatalogEntry>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PreinstalledWidgetCatalogEntry {
+    id: String,
+    version: String,
+    file_name: String,
+    sha256: String,
+}
 
 #[tauri::command]
 pub(crate) fn list_installed_plugins(app: AppHandle) -> Result<Vec<WidgetInstallRecord>, String> {
     read_registry(&app)
+}
+
+#[tauri::command]
+pub(crate) fn sync_preinstalled_widgets(app: AppHandle) -> Result<Vec<WidgetInstallRecord>, String> {
+    sync_preinstalled_widgets_inner(&app)
+}
+
+pub(crate) fn sync_preinstalled_widgets_inner(app: &AppHandle) -> Result<Vec<WidgetInstallRecord>, String> {
+    let Some(resource_dir) = resolve_preinstalled_widgets_dir(app) else {
+        return read_registry(app);
+    };
+    let catalog_path = resource_dir.join(PREINSTALLED_CATALOG);
+    if !catalog_path.exists() {
+        return read_registry(app);
+    }
+
+    let catalog: PreinstalledWidgetCatalog =
+        serde_json::from_str(&fs::read_to_string(catalog_path).map_err(to_string)?).map_err(to_string)?;
+    let mut registry = read_registry(app)?;
+
+    for entry in catalog.widgets {
+        let zip_path = resource_dir.join(&entry.file_name);
+        if !zip_path.exists() {
+            return Err(format!("preinstalled widget zip is missing: {}", entry.file_name));
+        }
+
+        let package_hash = sha256_file(&zip_path)?;
+        if !entry.sha256.is_empty() && entry.sha256 != package_hash {
+            return Err(format!("preinstalled widget hash mismatch: {}", entry.file_name));
+        }
+
+        sync_preinstalled_widget(app, &mut registry, &entry, &zip_path, &package_hash)?;
+    }
+
+    write_registry(app, &registry)?;
+    Ok(registry)
 }
 
 #[tauri::command]
@@ -43,44 +98,27 @@ pub(crate) fn install_widget_from_path(
         return Err("selected widget path does not exist".into());
     }
 
-    let app_dir = ensure_app_dir(&app)?;
-    let incoming_dir = app_dir
-        .join(".incoming")
-        .join(format!("widget-{}", now_millis()));
-    fs::create_dir_all(&incoming_dir).map_err(to_string)?;
-
     let source = if source_path.is_dir() {
-        copy_dir_all(&source_path, &incoming_dir).map_err(to_string)?;
         "local-folder"
     } else if source_path.extension().and_then(|ext| ext.to_str()) == Some("zip") {
-        extract_zip(&source_path, &incoming_dir)?;
         "local-zip"
     } else {
         return Err("widget package must be a folder or .zip file".into());
     };
 
-    let package_root = resolve_package_root(&incoming_dir)?;
-    let manifest = read_manifest(&package_root)?;
-    validate_manifest(&manifest)?;
-
-    let plugin_dir = app_dir.join(PLUGINS_DIR).join(safe_widget_id(&manifest.id));
-    if plugin_dir.exists() {
-        fs::remove_dir_all(&plugin_dir).map_err(to_string)?;
-    }
-    fs::create_dir_all(plugin_dir.parent().ok_or("invalid plugin directory")?)
-        .map_err(to_string)?;
-    move_package_into_place(&package_root, &plugin_dir).map_err(to_string)?;
-    if incoming_dir.exists() {
-        fs::remove_dir_all(&incoming_dir).map_err(to_string)?;
-    }
-
-    let record = WidgetInstallRecord {
-        manifest,
-        source: source.to_string(),
-        enabled: true,
-        installed_at: now_millis().to_string(),
-        built_in: false,
+    let package_hash = if source == "local-zip" {
+        Some(sha256_file(&source_path)?)
+    } else {
+        None
     };
+    let record = install_widget_package(
+        &app,
+        &source_path,
+        source,
+        true,
+        package_hash,
+        None,
+    )?;
 
     let mut registry = read_registry(&app)?;
     registry.retain(|item| item.manifest.id != record.manifest.id);
@@ -93,6 +131,12 @@ pub(crate) fn install_widget_from_path(
 #[tauri::command]
 pub(crate) fn uninstall_widget(app: AppHandle, widget_id: String) -> Result<(), String> {
     let mut registry = read_registry(&app)?;
+    if registry
+        .iter()
+        .any(|item| item.manifest.id == widget_id && item.source == PREINSTALLED_SOURCE)
+    {
+        return Err("preinstalled widgets can be disabled but not uninstalled".into());
+    }
     registry.retain(|item| item.manifest.id != widget_id);
     write_registry(&app, &registry)?;
 
@@ -151,9 +195,6 @@ pub(crate) fn read_widget_entry(
     if !record.enabled {
         return Err("widget is disabled".into());
     }
-    if record.built_in {
-        return Err("built-in widgets are rendered by bundled modules".into());
-    }
     let entry = resolve_surface_entry(&record.manifest, surface.as_deref())?;
     if entry.starts_with('/') || entry.contains("..") {
         return Err("manifest entry must stay inside the widget package".into());
@@ -207,6 +248,140 @@ pub(crate) fn authorize(app: &AppHandle, widget_id: &str, permission: &str) -> R
     }
 
     Ok(())
+}
+
+fn sync_preinstalled_widget(
+    app: &AppHandle,
+    registry: &mut Vec<WidgetInstallRecord>,
+    catalog_entry: &PreinstalledWidgetCatalogEntry,
+    zip_path: &Path,
+    package_hash: &str,
+) -> Result<(), String> {
+    let existing_index = registry
+        .iter()
+        .position(|item| item.manifest.id == catalog_entry.id);
+    let existing = existing_index.and_then(|index| registry.get(index).cloned());
+
+    if let Some(record) = &existing {
+        if record.source != PREINSTALLED_SOURCE {
+            return Ok(());
+        }
+        let app_dir = ensure_app_dir(app)?;
+        let plugin_dir = app_dir
+            .join(PLUGINS_DIR)
+            .join(safe_widget_id(&record.manifest.id));
+        if record.package_hash.as_deref() == Some(package_hash) && plugin_dir.exists() {
+            return Ok(());
+        }
+    }
+
+    let enabled = existing.as_ref().map(|record| record.enabled).unwrap_or(true);
+    let preinstalled = Some(PreinstalledWidgetMetadata {
+        bundle_id: catalog_entry.id.clone(),
+        bundled_version: catalog_entry.version.clone(),
+        resource_path: zip_path.to_string_lossy().to_string(),
+    });
+    let record = install_widget_package(
+        app,
+        zip_path,
+        PREINSTALLED_SOURCE,
+        enabled,
+        Some(package_hash.to_string()),
+        preinstalled,
+    )?;
+    if record.manifest.id != catalog_entry.id {
+        return Err(format!(
+            "preinstalled widget catalog id does not match manifest: {}",
+            catalog_entry.id
+        ));
+    }
+    if record.manifest.version != catalog_entry.version {
+        return Err(format!(
+            "preinstalled widget catalog version does not match manifest: {}",
+            catalog_entry.id
+        ));
+    }
+
+    registry.retain(|item| item.manifest.id != record.manifest.id);
+    registry.push(record);
+    Ok(())
+}
+
+fn install_widget_package(
+    app: &AppHandle,
+    source_path: &Path,
+    source: &str,
+    enabled: bool,
+    package_hash: Option<String>,
+    preinstalled: Option<PreinstalledWidgetMetadata>,
+) -> Result<WidgetInstallRecord, String> {
+    let app_dir = ensure_app_dir(app)?;
+    let incoming_dir = app_dir
+        .join(".incoming")
+        .join(format!("widget-{}", now_millis()));
+    fs::create_dir_all(&incoming_dir).map_err(to_string)?;
+
+    if source_path.is_dir() {
+        copy_dir_all(source_path, &incoming_dir).map_err(to_string)?;
+    } else {
+        extract_zip(source_path, &incoming_dir)?;
+    }
+
+    let package_root = resolve_package_root(&incoming_dir)?;
+    let manifest = read_manifest(&package_root)?;
+    validate_manifest(&manifest)?;
+
+    let plugin_dir = app_dir.join(PLUGINS_DIR).join(safe_widget_id(&manifest.id));
+    if plugin_dir.exists() {
+        fs::remove_dir_all(&plugin_dir).map_err(to_string)?;
+    }
+    fs::create_dir_all(plugin_dir.parent().ok_or("invalid plugin directory")?).map_err(to_string)?;
+    move_package_into_place(&package_root, &plugin_dir).map_err(to_string)?;
+    if incoming_dir.exists() {
+        fs::remove_dir_all(&incoming_dir).map_err(to_string)?;
+    }
+
+    Ok(WidgetInstallRecord {
+        manifest,
+        source: source.to_string(),
+        enabled,
+        installed_at: now_millis().to_string(),
+        package_hash,
+        preinstalled,
+    })
+}
+
+fn resolve_preinstalled_widgets_dir(app: &AppHandle) -> Option<PathBuf> {
+    let candidates: [Option<PathBuf>; 3] = [
+        app.path()
+            .resolve("resources/widgets", BaseDirectory::Resource)
+            .ok(),
+        app.path().resolve("widgets", BaseDirectory::Resource).ok(),
+        Some(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/widgets")),
+    ];
+
+    for path in candidates.into_iter().flatten() {
+        if path.join(PREINSTALLED_CATALOG).exists() {
+            return Some(path);
+        }
+    }
+    None
+}
+
+fn sha256_file(path: &Path) -> Result<String, String> {
+    let mut file = File::open(path).map_err(to_string)?;
+    let mut hasher = Sha256::new();
+    let mut buffer = [0_u8; 8192];
+
+    loop {
+        let bytes_read = file.read(&mut buffer).map_err(to_string)?;
+        if bytes_read == 0 {
+            break;
+        }
+        hasher.update(&buffer[..bytes_read]);
+    }
+
+    Ok(format!("{:x}", hasher.finalize()))
 }
 
 fn read_manifest(root: &Path) -> Result<WidgetManifest, String> {

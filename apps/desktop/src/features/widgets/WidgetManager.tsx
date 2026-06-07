@@ -73,7 +73,12 @@ export function WidgetManager({
                   </button>
                 ))}
               </div>
-              <button className="icon-button" disabled={widget.record.builtIn} title="卸载挂件" onClick={() => onUninstall(widget.record)}>
+              <button
+                className="icon-button"
+                disabled={widget.record.source === "preinstalled-zip"}
+                title={widget.record.source === "preinstalled-zip" ? "预装挂件可以暂停，不能从应用包中卸载" : "卸载挂件"}
+                onClick={() => onUninstall(widget.record)}
+              >
                 <Trash2 size={16} />
               </button>
             </div>

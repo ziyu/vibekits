@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, PackageOpen } from "lucide-react";
 import type { WidgetContributionSlot } from "@working-kit/shared";
 import {
@@ -10,7 +10,6 @@ import {
   type WidgetRuntime
 } from "@working-kit/widget-sdk";
 import { showNativeOverlay, type WidgetEntryDocument } from "../lib/native";
-import type { WidgetComponentProps, WidgetOverlayComponentProps } from "@working-kit/widget-react";
 import {
   createPermissionedWidgetRuntime,
   handleWidgetBridgeCall,
@@ -206,15 +205,6 @@ export function WidgetSurface({
   const resolvedSurface = surface ?? widget.surfaces[contribution?.surface ?? "main"] ?? widget.surfaces.main;
   if (!resolvedSurface) return null;
 
-  if (resolvedSurface.renderer === "react-module" && contribution?.react) {
-    if (contribution.react.overlay && route) {
-      const Component = contribution.react.component as ComponentType<WidgetOverlayComponentProps>;
-      return <Component runtime={runtime} route={route} />;
-    }
-    const Component = contribution.react.component as ComponentType<WidgetComponentProps>;
-    return <Component runtime={runtime} />;
-  }
-
   if (contribution?.slot === "dashboard.card") {
     return (
       <section className="metric-card external-dashboard-card">
@@ -235,6 +225,20 @@ export function WidgetSurface({
           <WidgetFrame contribution={contribution} runtime={runtime} surface={resolvedSurface} widget={widget} />
         </div>
       </section>
+    );
+  }
+
+  if (contribution?.slot === "background") {
+    return (
+      <WidgetFrame
+        className="widget-background-frame"
+        contribution={contribution}
+        onClose={onClose}
+        route={route}
+        runtime={runtime}
+        surface={resolvedSurface}
+        widget={widget}
+      />
     );
   }
 

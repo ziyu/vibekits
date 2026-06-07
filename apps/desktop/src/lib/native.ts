@@ -15,6 +15,11 @@ export async function listNativePlugins(): Promise<WidgetInstallRecord[]> {
   return invoke<WidgetInstallRecord[]>("list_installed_plugins");
 }
 
+export async function syncNativePreinstalledWidgets(): Promise<WidgetInstallRecord[]> {
+  if (!isTauriRuntime()) return [];
+  return invoke<WidgetInstallRecord[]>("sync_preinstalled_widgets");
+}
+
 export async function installNativePluginFromPath(kind: "folder" | "zip"): Promise<WidgetInstallRecord | null> {
   if (!isTauriRuntime()) return null;
   const selected = await open(

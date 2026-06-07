@@ -14,12 +14,12 @@ import {
   listNativePlugins,
   setNativeAutostart,
   setNativePluginEnabled,
+  syncNativePreinstalledWidgets,
   uninstallNativePlugin
 } from "../lib/native";
 import { loadJson, saveJson } from "../lib/storage";
 import type { AppSettings, TabId } from "../types";
 import {
-  builtInWidgetRecords,
   getWidgetTabs,
   openWidgetSurface,
   renderSlot,
@@ -41,7 +41,7 @@ export function ControlCenter() {
     contribution?: ResolvedWidget["contributions"][number];
   } | null>(null);
 
-  const allWidgets = useMemo(() => mergeWidgets(builtInWidgetRecords, localPlugins), [localPlugins]);
+  const allWidgets = useMemo(() => localPlugins, [localPlugins]);
   const enabledWidgetIds = useMemo(
     () => new Set(allWidgets.filter((widget) => widget.enabled).map((widget) => widget.manifest.id)),
     [allWidgets]
@@ -55,9 +55,9 @@ export function ControlCenter() {
   useEffect(() => {
     if (!nativeAvailable) return;
 
-    void listNativePlugins().then((plugins) => {
-      setLocalPlugins((current) => mergeWidgets(current, plugins.filter((plugin) => !plugin.builtIn)));
-    });
+    void syncNativePreinstalledWidgets()
+      .then(() => listNativePlugins())
+      .then((plugins) => setLocalPlugins(plugins));
     void getNativeAutostart().then((enabled) => {
       setSettings((current) => ({ ...current, autostart: enabled }));
     });
@@ -101,21 +101,15 @@ export function ControlCenter() {
 
   const toggleWidget = async (widget: WidgetInstallRecord) => {
     const enabled = !widget.enabled;
-    if (!widget.builtIn) await setNativePluginEnabled(widget.manifest.id, enabled);
+    if (nativeAvailable) await setNativePluginEnabled(widget.manifest.id, enabled);
     setLocalPlugins((current) =>
-      widget.builtIn
-        ? current
-        : current.map((plugin) => (plugin.manifest.id === widget.manifest.id ? { ...plugin, enabled } : plugin))
+      current.map((plugin) => (plugin.manifest.id === widget.manifest.id ? { ...plugin, enabled } : plugin))
     );
-    if (widget.builtIn) {
-      const builtInOverride = { ...widget, enabled, builtIn: true, source: "built-in" as const };
-      setLocalPlugins((current) => mergeWidgets(current, [builtInOverride]));
-    }
   };
 
   const uninstallWidget = async (widget: WidgetInstallRecord) => {
-    if (widget.builtIn) return;
-    await uninstallNativePlugin(widget.manifest.id);
+    if (widget.source === "preinstalled-zip") return;
+    if (nativeAvailable) await uninstallNativePlugin(widget.manifest.id);
     setLocalPlugins((current) => current.filter((plugin) => plugin.manifest.id !== widget.manifest.id));
   };
 

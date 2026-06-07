@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "com.workingkit.sticky-notes",
+  "name": "桌面便签",
+  "version": "1.0.0",
+  "description": "快速写下待办、灵感和工作碎片。",
+  "author": "Working Kit",
+  "entry": "dist/module.js",
+  "icon": "sticky-note",
+  "permissions": ["overlay", "storage", "settings"],
+  "defaultWindow": {
+    "kind": "note",
+    "width": 320,
+    "height": 260,
+    "position": "freeform",
+    "transparent": true,
+    "clickThrough": false
+  },
+  "settingsSchema": {
+    "color": { "type": "string", "default": "sunbeam" },
+    "pinOnTop": { "type": "boolean", "default": true }
+  },
+  "surfaces": {
+    "main": { "entry": "dist/module.js", "renderer": "module" },
+    "note": {
+      "entry": "dist/module.js",
+      "renderer": "module",
+      "window": {
+        "kind": "note",
+        "width": 320,
+        "height": 260,
+        "position": "freeform",
+        "transparent": true,
+        "clickThrough": false
+      }
+    }
+  },
+  "contributions": [
+    { "id": "notes", "slot": "nav.tab", "label": "便签", "surface": "main", "icon": "sticky-note" },
+    { "id": "note", "slot": "overlay.route", "label": "桌面便签", "surface": "note", "icon": "sticky-note" }
+  ]
+}

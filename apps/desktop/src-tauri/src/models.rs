@@ -62,7 +62,18 @@ pub(crate) struct WidgetInstallRecord {
     pub(crate) source: String,
     pub(crate) enabled: bool,
     pub(crate) installed_at: String,
-    pub(crate) built_in: bool,
+    #[serde(default)]
+    pub(crate) package_hash: Option<String>,
+    #[serde(default)]
+    pub(crate) preinstalled: Option<PreinstalledWidgetMetadata>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PreinstalledWidgetMetadata {
+    pub(crate) bundle_id: String,
+    pub(crate) bundled_version: String,
+    pub(crate) resource_path: String,
 }
 
 #[derive(Debug, Deserialize)]

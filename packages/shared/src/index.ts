@@ -20,7 +20,7 @@ export const WIDGET_CONTRIBUTION_SLOTS = [
 
 export type WidgetContributionSlot = (typeof WIDGET_CONTRIBUTION_SLOTS)[number];
 
-export const WIDGET_SURFACE_RENDERERS = ["iframe", "module", "react-module"] as const;
+export const WIDGET_SURFACE_RENDERERS = ["iframe", "module"] as const;
 
 export type WidgetSurfaceRenderer = (typeof WIDGET_SURFACE_RENDERERS)[number];
 
@@ -72,14 +72,19 @@ export interface WidgetContributionDescriptor {
 
 export type WidgetContributionManifest = WidgetContributionDescriptor;
 
-export type WidgetSourceKind = "built-in" | "local-folder" | "local-zip";
+export type WidgetSourceKind = "local-folder" | "local-zip" | "preinstalled-zip";
 
 export interface WidgetInstallRecord {
   manifest: WidgetManifest;
   source: WidgetSourceKind;
   enabled: boolean;
   installedAt: string;
-  builtIn: boolean;
+  packageHash?: string;
+  preinstalled?: {
+    bundleId: string;
+    bundledVersion: string;
+    resourcePath: string;
+  };
 }
 
 export interface WidgetCallEnvelope<TPayload = unknown> {

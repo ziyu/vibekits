@@ -52,10 +52,6 @@ describe("widget manifest validation", () => {
         module: {
           entry: "module.js",
           renderer: "module"
-        },
-        builtin: {
-          entry: "module.tsx",
-          renderer: "react-module"
         }
       }
     });

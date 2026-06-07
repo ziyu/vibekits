@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "identifier": "com.workingkit.widgets",
   "build": {
-    "beforeDevCommand": "pnpm dev:web",
+    "beforeDevCommand": "pnpm build:preinstalled && pnpm dev:web",
     "devUrl": "http://127.0.0.1:1420",
-    "beforeBuildCommand": "pnpm build:web",
+    "beforeBuildCommand": "pnpm build:preinstalled && pnpm build:web",
     "frontendDist": "../dist"
   },
   "app": {
@@ -30,6 +30,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "category": "Productivity"
+    "category": "Productivity",
+    "resources": ["resources/widgets/*"]
   }
 }

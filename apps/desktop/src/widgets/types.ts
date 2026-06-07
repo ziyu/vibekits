@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type {
   WidgetContributionDescriptor,
   WidgetContributionSlot,
@@ -7,7 +7,6 @@ import type {
   WidgetSurfaceRenderer,
   WidgetSurfaceManifest
 } from "@working-kit/shared";
-import type { WidgetOverlayComponentProps, WidgetComponentProps } from "@working-kit/widget-react";
 import type { WidgetRuntime } from "@working-kit/widget-sdk";
 
 export interface ResolvedWidgetSurface extends WidgetSurfaceManifest {
@@ -16,16 +15,10 @@ export interface ResolvedWidgetSurface extends WidgetSurfaceManifest {
   readEntry?: () => Promise<{ html: string; baseUrl: string } | null>;
 }
 
-export interface ReactWidgetSurfaceBinding {
-  component: ComponentType<WidgetComponentProps> | ComponentType<WidgetOverlayComponentProps>;
-  overlay: boolean;
-}
-
 export interface ResolvedWidgetContribution extends WidgetContributionDescriptor {
   iconNode?: ReactNode;
   surface: string;
   surfaceRenderer: WidgetSurfaceRenderer;
-  react?: ReactWidgetSurfaceBinding;
 }
 
 export interface ResolvedWidget {

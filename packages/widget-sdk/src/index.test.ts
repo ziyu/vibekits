@@ -69,10 +69,9 @@ describe("widget sdk", () => {
             },
             settingsSchema: {}
           },
-          source: "built-in",
+          source: "preinstalled-zip",
           enabled: true,
-          installedAt: "built-in",
-          builtIn: true
+          installedAt: "preinstalled"
         },
         activate: () => []
       })

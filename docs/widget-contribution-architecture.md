@@ -1,5 +1,11 @@
 # Widget Contribution Architecture
 
+Status: historical design note. The current implementation has moved past the
+`widgets/builtin` / React module aggregation model. Maintained widgets now build
+installable `.wk-widget.zip` packages and are preinstalled from app resources.
+Use [Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md)
+as the source of truth for packaging and app startup behavior.
+
 This document defines the target architecture for Working Kit widgets. It is intentionally stricter than the current MVP code because it describes the shape we need before supporting many built-in widgets and external widget packages.
 
 For the source-agnostic runtime plan that makes built-in and external widgets share the same implementation path, see [Unified Widget Runtime](./unified-widget-runtime.md).

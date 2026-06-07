@@ -1,5 +1,11 @@
 # Unified Widget Runtime
 
+Status: historical runtime refactor note. The current implementation no longer
+uses host-compiled built-in React widget modules. Maintained widgets are
+packaged as `.wk-widget.zip` files and preinstalled from app resources. Use
+[Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md)
+as the current source of truth for widget sources and app packaging.
+
 This document defines the next architecture step for Working Kit: built-in widgets and external widgets must use the same registry, contribution descriptors, runtime capabilities, bridge, and slot renderer.
 
 The goal is not merely that external widgets can be installed. The goal is that an installed widget can contribute UI and behavior with the same power model as a bundled widget, without creating a second lower-quality implementation path.

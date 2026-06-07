@@ -1,5 +1,4 @@
 import type { WidgetContributionSlot, WidgetInstallRecord } from "@working-kit/shared";
-import { builtInWidgetRecords, resolveBundledWidgets } from "./sources/bundled";
 import { resolveInstalledWidgets } from "./sources/installed";
 import {
   getWidgetTabs,
@@ -11,7 +10,6 @@ import {
 } from "./renderer";
 import type { RenderableSlot, ResolvedWidget, ResolvedWidgetContribution, WidgetRenderContext } from "./types";
 
-export { builtInWidgetRecords };
 export {
   getWidgetTabs,
   openWidgetSurface,
@@ -23,10 +21,7 @@ export {
 export type { ResolvedWidget, ResolvedWidgetContribution, WidgetRenderContext };
 
 export function resolveWidgets(records: WidgetInstallRecord[], context: WidgetRenderContext): ResolvedWidget[] {
-  return [
-    ...resolveBundledWidgets(records, context),
-    ...resolveInstalledWidgets(records, context)
-  ];
+  return resolveInstalledWidgets(records, context);
 }
 
 export function getWidgetContributions(
