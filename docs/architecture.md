@@ -46,7 +46,7 @@ Overlay windows must be transparent, borderless, always-on-top, skipped from the
 
 ## Widget UI Contributions
 
-The detailed widget contribution design is in [Widget Contribution Architecture](./widget-contribution-architecture.md). The source-agnostic runtime target is in [Unified Widget Runtime](./unified-widget-runtime.md). The next packaging target is in [Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md). The short version: the SDK owns platform protocol only, widget packages own their own domain types and state, and the desktop host renders generic slots through one unified pipeline.
+The detailed widget contribution design is in [Widget Contribution Architecture](./widget-contribution-architecture.md). The source-agnostic runtime target is in [Unified Widget Runtime](./unified-widget-runtime.md). The app packaging target is in [Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md). The external developer roadmap is in [External Widget DevKit Plan](./external-widget-devkit-plan.md). The short version: the SDK owns platform protocol only, widget packages own their own domain types and state, and the desktop host renders generic slots through one unified pipeline.
 
 The host renders widget UI through contribution points instead of importing concrete widget screens. A widget contribution can provide:
 

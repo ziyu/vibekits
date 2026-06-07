@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.starter-iframe",
+  "name": "Starter Iframe",
+  "version": "1.0.0",
+  "description": "Standalone iframe widget starter.",
+  "author": "Widget Author",
+  "entry": "index.html",
+  "icon": "sparkles",
+  "permissions": ["storage", "settings", "overlay"],
+  "defaultWindow": {
+    "kind": "overlay",
+    "width": 360,
+    "height": 180,
+    "position": "bottom-right",
+    "transparent": true,
+    "clickThrough": false
+  },
+  "settingsSchema": {},
+  "surfaces": {
+    "main": {
+      "entry": "index.html",
+      "renderer": "iframe"
+    }
+  },
+  "contributions": [
+    {
+      "id": "dashboard",
+      "slot": "dashboard.card",
+      "label": "Starter Iframe",
+      "surface": "main",
+      "icon": "sparkles"
+    }
+  ]
+}

@@ -65,6 +65,8 @@ pub(crate) struct WidgetInstallRecord {
     #[serde(default)]
     pub(crate) package_hash: Option<String>,
     #[serde(default)]
+    pub(crate) source_path: Option<String>,
+    #[serde(default)]
     pub(crate) preinstalled: Option<PreinstalledWidgetMetadata>,
 }
 

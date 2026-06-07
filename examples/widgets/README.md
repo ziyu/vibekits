@@ -17,7 +17,9 @@ Supported surface renderers:
 
 - `iframe`: sandboxed HTML document, using `window.__WIDGET_HOST__` or the SDK client bridge
 - `module`: zip-installed ES module that exports `mount(context)` and receives the unified runtime directly
-- `react-module`: bundled/internal React package contribution, used when the module is compiled with the app
+
+See [External Widget Development](../../docs/external-widget-development.md)
+for the current public authoring workflow.
 
 ## Package Checklist
 
@@ -33,10 +35,8 @@ Every external widget package should include:
 Example package command from this repository root:
 
 ```sh
-mkdir -p dist/widgets
-cd examples/widgets
-zip -r ../../dist/widgets/com.example.breath-break-1.0.0.wk-widget.zip breath-break
-cd module-focus-pulse
-pnpm install --ignore-workspace
-pnpm package:widget
+pnpm --filter @working-kit/widget-tools build
+node packages/widget-tools/dist/cli.js validate examples/widgets/module-focus-pulse
+node packages/widget-tools/dist/cli.js package examples/widgets/module-focus-pulse --out dist/widgets
+node packages/widget-tools/dist/cli.js inspect dist/widgets/com.example.module-focus-pulse-1.0.0.wk-widget.zip
 ```

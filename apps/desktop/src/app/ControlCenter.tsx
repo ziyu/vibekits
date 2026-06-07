@@ -12,6 +12,7 @@ import {
   installNativePluginFromPath,
   isTauriRuntime,
   listNativePlugins,
+  reloadNativePlugin,
   setNativeAutostart,
   setNativePluginEnabled,
   syncNativePreinstalledWidgets,
@@ -35,6 +36,7 @@ export function ControlCenter() {
   const [activeTab, setActiveTab] = useState<TabId>("dashboard");
   const [localPlugins, setLocalPlugins] = useState<WidgetInstallRecord[]>(() => loadJson(STORAGE_KEYS.widgets, []));
   const [settings, setSettings] = useState<AppSettings>(() => loadJson(STORAGE_KEYS.settings, defaultSettings));
+  const [widgetManagerNotice, setWidgetManagerNotice] = useState<string | null>(null);
   const [webOverlays, setWebOverlays] = useState<WidgetOverlayInstance[]>([]);
   const [surfacePreview, setSurfacePreview] = useState<{
     widget: ResolvedWidget;
@@ -95,8 +97,30 @@ export function ControlCenter() {
   const resolvedWidgets = useMemo(() => resolveWidgets(allWidgets, renderContext), [allWidgets, renderContext]);
 
   const importNativePlugin = async (kind: "folder" | "zip") => {
-    const plugin = await installNativePluginFromPath(kind);
-    if (plugin) setLocalPlugins((current) => mergeWidgets(current, [plugin]));
+    try {
+      const plugin = await installNativePluginFromPath(kind);
+      if (plugin) {
+        setLocalPlugins((current) => mergeWidgets(current, [plugin]));
+        setWidgetManagerNotice(`已安装 ${plugin.manifest.name}`);
+      }
+    } catch (error) {
+      console.warn("Failed to import widget", error);
+      setWidgetManagerNotice(`安装失败：${formatError(error)}`);
+    }
+  };
+
+  const reloadWidget = async (widget: WidgetInstallRecord) => {
+    if (!nativeAvailable || widget.source === "preinstalled-zip") return;
+    try {
+      const plugin = await reloadNativePlugin(widget.manifest.id);
+      if (plugin) {
+        setLocalPlugins((current) => mergeWidgets(current, [plugin]));
+        setWidgetManagerNotice(`已重载 ${plugin.manifest.name}`);
+      }
+    } catch (error) {
+      console.warn("Failed to reload widget", error);
+      setWidgetManagerNotice(`重载失败：${formatError(error)}`);
+    }
   };
 
   const toggleWidget = async (widget: WidgetInstallRecord) => {
@@ -191,9 +215,11 @@ export function ControlCenter() {
 
         {activeTab === "widgets" && (
           <WidgetManager
+            notice={widgetManagerNotice}
             widgets={resolvedWidgets}
             onImportNative={importNativePlugin}
             onOpen={openWidget}
+            onReload={reloadWidget}
             onToggle={toggleWidget}
             onUninstall={uninstallWidget}
           />
@@ -248,4 +274,9 @@ function mergeWidgets(base: WidgetInstallRecord[], incoming: WidgetInstallRecord
   for (const widget of base) map.set(widget.manifest.id, widget);
   for (const widget of incoming) map.set(widget.manifest.id, widget);
   return [...map.values()];
+}
+
+function formatError(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return String(error);
 }

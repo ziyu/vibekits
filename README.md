@@ -7,8 +7,11 @@ Working Kit is a cross-platform desktop widget platform for office workers. The 
 - `apps/desktop`: Tauri desktop host and React control center.
 - `packages/shared`: widget manifest schema, shared types, and validation helpers.
 - `packages/widget-sdk`: restricted SDK for third-party widgets.
-- `widgets/builtin`: built-in widget manifests for the first four widgets.
+- `packages/widget-tools`: CLI for validating, packaging, inspecting, and scaffolding widget packages.
+- `widgets/*`: maintained widget packages, installed into the app from zip bundles.
 - `examples/widgets`: local widget package examples.
+- `examples/external-widgets`: standalone external widget starters.
+- `docs/external-widget-development.md`: external widget authoring guide.
 
 ## Scripts
 
@@ -16,6 +19,7 @@ Working Kit is a cross-platform desktop widget platform for office workers. The 
 pnpm install
 pnpm build:web
 pnpm test
+pnpm widget validate examples/widgets/module-focus-pulse
 pnpm tauri:dev
 ```
 

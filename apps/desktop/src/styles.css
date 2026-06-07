@@ -352,6 +352,16 @@ h2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.widget-manager-notice {
+  background: #fffdf4;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 10px 12px;
+}
+
 .widget-card {
   display: grid;
   gap: 14px;
@@ -361,6 +371,17 @@ h2 {
 .widget-card p {
   color: #454a53;
   line-height: 1.55;
+}
+
+.widget-source-path {
+  color: #5d626b;
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .widget-card-head,

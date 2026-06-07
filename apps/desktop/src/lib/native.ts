@@ -45,6 +45,11 @@ export async function uninstallNativePlugin(widgetId: string): Promise<void> {
   await invoke("uninstall_widget", { widgetId });
 }
 
+export async function reloadNativePlugin(widgetId: string): Promise<WidgetInstallRecord | null> {
+  if (!isTauriRuntime()) return null;
+  return invoke<WidgetInstallRecord>("reload_widget_from_source", { widgetId });
+}
+
 export async function setNativePluginEnabled(widgetId: string, enabledValue: boolean): Promise<void> {
   if (!isTauriRuntime()) return;
   await invoke("set_widget_enabled", { widgetId, enabled: enabledValue });

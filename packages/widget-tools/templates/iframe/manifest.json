@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.my-widget",
+  "name": "My Widget",
+  "version": "1.0.0",
+  "description": "My Widget widget.",
+  "author": "Widget Author",
+  "entry": "index.html",
+  "icon": "sparkles",
+  "permissions": ["storage", "settings", "overlay"],
+  "defaultWindow": {
+    "kind": "overlay",
+    "width": 360,
+    "height": 180,
+    "position": "bottom-right",
+    "transparent": true,
+    "clickThrough": false
+  },
+  "settingsSchema": {},
+  "surfaces": {
+    "main": {
+      "entry": "index.html",
+      "renderer": "iframe"
+    }
+  },
+  "contributions": [
+    {
+      "id": "dashboard",
+      "slot": "dashboard.card",
+      "label": "My Widget",
+      "surface": "main",
+      "icon": "sparkles"
+    }
+  ]
+}

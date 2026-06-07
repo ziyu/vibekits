@@ -26,6 +26,7 @@ fn main() {
             plugins::list_installed_plugins,
             plugins::sync_preinstalled_widgets,
             plugins::install_widget_from_path,
+            plugins::reload_widget_from_source,
             plugins::uninstall_widget,
             plugins::set_widget_enabled,
             plugins::read_widget_entry,

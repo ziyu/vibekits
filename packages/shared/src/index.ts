@@ -80,6 +80,7 @@ export interface WidgetInstallRecord {
   enabled: boolean;
   installedAt: string;
   packageHash?: string;
+  sourcePath?: string;
   preinstalled?: {
     bundleId: string;
     bundledVersion: string;

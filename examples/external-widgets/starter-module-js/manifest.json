@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.starter-module-js",
+  "name": "Starter Module JS",
+  "version": "1.0.0",
+  "description": "Standalone module widget starter with dashboard, settings, and overlay surfaces.",
+  "author": "Widget Author",
+  "entry": "src/module.js",
+  "icon": "sparkles",
+  "permissions": ["storage", "settings", "overlay", "notification"],
+  "defaultWindow": {
+    "kind": "overlay",
+    "width": 360,
+    "height": 180,
+    "position": "bottom-right",
+    "transparent": true,
+    "clickThrough": false
+  },
+  "settingsSchema": {},
+  "surfaces": {
+    "main": {
+      "entry": "src/module.js",
+      "renderer": "module"
+    },
+    "settings": {
+      "entry": "src/module.js",
+      "renderer": "module"
+    },
+    "overlay": {
+      "entry": "src/module.js",
+      "renderer": "module",
+      "window": {
+        "kind": "overlay",
+        "width": 360,
+        "height": 180,
+        "position": "bottom-right",
+        "transparent": true,
+        "clickThrough": false
+      }
+    }
+  },
+  "contributions": [
+    {
+      "id": "dashboard",
+      "slot": "dashboard.card",
+      "label": "Starter Module",
+      "surface": "main",
+      "icon": "sparkles"
+    },
+    {
+      "id": "settings",
+      "slot": "settings.section",
+      "label": "Starter Module",
+      "surface": "settings",
+      "icon": "settings"
+    },
+    {
+      "id": "open-overlay",
+      "slot": "widget.action",
+      "label": "Open overlay",
+      "surface": "overlay",
+      "icon": "external-link"
+    }
+  ]
+}

@@ -117,6 +117,56 @@ pub(crate) fn install_widget_from_path(
         source,
         true,
         package_hash,
+        Some(source_path.to_string_lossy().to_string()),
+        None,
+    )?;
+
+    let mut registry = read_registry(&app)?;
+    registry.retain(|item| item.manifest.id != record.manifest.id);
+    registry.push(record.clone());
+    write_registry(&app, &registry)?;
+
+    Ok(record)
+}
+
+#[tauri::command]
+pub(crate) fn reload_widget_from_source(
+    app: AppHandle,
+    widget_id: String,
+) -> Result<WidgetInstallRecord, String> {
+    let registry = read_registry(&app)?;
+    let existing = registry
+        .iter()
+        .find(|item| item.manifest.id == widget_id)
+        .cloned()
+        .ok_or("widget is not installed")?;
+
+    if existing.source == PREINSTALLED_SOURCE {
+        return Err("preinstalled widgets are reloaded by bundled catalog sync".into());
+    }
+
+    let source_path = existing
+        .source_path
+        .as_ref()
+        .ok_or("widget install record does not have a source path")?;
+    let source_path = PathBuf::from(source_path);
+    if !source_path.exists() {
+        return Err("widget source path no longer exists".into());
+    }
+
+    let package_hash = if existing.source == "local-zip" {
+        Some(sha256_file(&source_path)?)
+    } else {
+        None
+    };
+
+    let record = install_widget_package(
+        &app,
+        &source_path,
+        &existing.source,
+        existing.enabled,
+        package_hash,
+        Some(source_path.to_string_lossy().to_string()),
         None,
     )?;
 
@@ -287,6 +337,7 @@ fn sync_preinstalled_widget(
         PREINSTALLED_SOURCE,
         enabled,
         Some(package_hash.to_string()),
+        None,
         preinstalled,
     )?;
     if record.manifest.id != catalog_entry.id {
@@ -313,6 +364,7 @@ fn install_widget_package(
     source: &str,
     enabled: bool,
     package_hash: Option<String>,
+    source_location: Option<String>,
     preinstalled: Option<PreinstalledWidgetMetadata>,
 ) -> Result<WidgetInstallRecord, String> {
     let app_dir = ensure_app_dir(app)?;
@@ -329,7 +381,7 @@ fn install_widget_package(
 
     let package_root = resolve_package_root(&incoming_dir)?;
     let manifest = read_manifest(&package_root)?;
-    validate_manifest(&manifest)?;
+    validate_manifest(&manifest, &package_root)?;
 
     let plugin_dir = app_dir.join(PLUGINS_DIR).join(safe_widget_id(&manifest.id));
     if plugin_dir.exists() {
@@ -347,6 +399,7 @@ fn install_widget_package(
         enabled,
         installed_at: now_millis().to_string(),
         package_hash,
+        source_path: source_location,
         preinstalled,
     })
 }
@@ -408,7 +461,7 @@ fn resolve_package_root(incoming_dir: &Path) -> Result<PathBuf, String> {
     Err("widget package must contain manifest.json at its root".into())
 }
 
-fn validate_manifest(manifest: &WidgetManifest) -> Result<(), String> {
+fn validate_manifest(manifest: &WidgetManifest, package_root: &Path) -> Result<(), String> {
     if !is_valid_widget_id(&manifest.id) {
         return Err("manifest id must be lowercase dns-like text".into());
     }
@@ -418,6 +471,7 @@ fn validate_manifest(manifest: &WidgetManifest) -> Result<(), String> {
     if manifest.entry.starts_with('/') || manifest.entry.contains("..") {
         return Err("manifest entry must stay inside the widget package".into());
     }
+    validate_entry_file(package_root, &manifest.entry)?;
     if manifest.permissions.is_empty() {
         return Err("manifest must request at least one permission".into());
     }
@@ -433,6 +487,7 @@ fn validate_manifest(manifest: &WidgetManifest) -> Result<(), String> {
         if surface.entry.starts_with('/') || surface.entry.contains("..") {
             return Err("surface entry must stay inside the widget package".into());
         }
+        validate_entry_file(package_root, &surface.entry)?;
         if let Some(renderer) = &surface.renderer {
             if !ALLOWED_SURFACE_RENDERERS.contains(&renderer.as_str()) {
                 return Err(format!("unsupported surface renderer: {}", renderer));
@@ -455,8 +510,28 @@ fn validate_manifest(manifest: &WidgetManifest) -> Result<(), String> {
         if contribution.surface.starts_with('/') || contribution.surface.contains("..") {
             return Err("contribution surface must stay inside the widget package".into());
         }
+        if contribution.surface != "main"
+            && contribution.surface != "entry"
+            && !manifest.surfaces.contains_key(&contribution.surface)
+        {
+            return Err(format!(
+                "contribution references an unknown surface: {} -> {}",
+                contribution.id, contribution.surface
+            ));
+        }
     }
     validate_window(&manifest.default_window)?;
+    Ok(())
+}
+
+fn validate_entry_file(package_root: &Path, entry: &str) -> Result<(), String> {
+    let entry_path = package_root.join(entry);
+    if !entry_path.exists() {
+        return Err(format!("declared entry does not exist: {}", entry));
+    }
+    if !entry_path.is_file() {
+        return Err(format!("declared entry is not a file: {}", entry));
+    }
     Ok(())
 }
 
