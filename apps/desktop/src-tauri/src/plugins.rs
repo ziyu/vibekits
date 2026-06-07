@@ -636,3 +636,103 @@ fn now_millis() -> u128 {
 fn to_string(error: impl std::fmt::Display) -> String {
     error.to_string()
 }
+
+#[cfg(test)]
+mod tests {
+    use std::{
+        collections::HashMap,
+        fs,
+        path::PathBuf,
+    };
+
+    use serde_json::json;
+
+    use super::*;
+    use crate::models::{WidgetContributionManifest, WidgetSurfaceManifest, WidgetWindowDefaults};
+
+    #[test]
+    fn validate_manifest_accepts_declared_entries() {
+        let root = test_package_root("valid");
+        fs::write(root.join("module.js"), "export function mount() {}\n").unwrap();
+        fs::write(root.join("settings.js"), "export function mount() {}\n").unwrap();
+
+        let mut manifest = valid_manifest();
+        manifest.surfaces.insert(
+            "settings".into(),
+            WidgetSurfaceManifest {
+                entry: "settings.js".into(),
+                renderer: Some("module".into()),
+                window: None,
+            },
+        );
+        manifest.contributions.push(WidgetContributionManifest {
+            id: "settings".into(),
+            slot: "settings.section".into(),
+            label: "Settings".into(),
+            surface: "settings".into(),
+            icon: None,
+        });
+
+        assert!(validate_manifest(&manifest, &root).is_ok());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn validate_manifest_rejects_missing_entries() {
+        let root = test_package_root("missing-entry");
+        let error = validate_manifest(&valid_manifest(), &root).unwrap_err();
+
+        assert_eq!(error, "declared entry does not exist: module.js");
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn validate_manifest_rejects_unknown_contribution_surfaces() {
+        let root = test_package_root("unknown-surface");
+        fs::write(root.join("module.js"), "export function mount() {}\n").unwrap();
+
+        let mut manifest = valid_manifest();
+        manifest.contributions.push(WidgetContributionManifest {
+            id: "bad".into(),
+            slot: "dashboard.card".into(),
+            label: "Bad".into(),
+            surface: "missing".into(),
+            icon: None,
+        });
+
+        let error = validate_manifest(&manifest, &root).unwrap_err();
+        assert_eq!(error, "contribution references an unknown surface: bad -> missing");
+        let _ = fs::remove_dir_all(root);
+    }
+
+    fn valid_manifest() -> WidgetManifest {
+        WidgetManifest {
+            schema_version: Some(1),
+            id: "com.example.native-test".into(),
+            name: "Native Test".into(),
+            version: "1.0.0".into(),
+            description: "Native installer test widget.".into(),
+            author: "Working Kit Tests".into(),
+            entry: "module.js".into(),
+            icon: "sparkles".into(),
+            permissions: vec!["storage".into(), "overlay".into()],
+            default_window: WidgetWindowDefaults {
+                kind: "overlay".into(),
+                width: 320.0,
+                height: 180.0,
+                position: "bottom-right".into(),
+                transparent: true,
+                click_through: false,
+            },
+            settings_schema: json!({}),
+            surfaces: HashMap::new(),
+            contributions: Vec::new(),
+        }
+    }
+
+    fn test_package_root(name: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!("working-kit-{name}-{}", now_millis()));
+        fs::create_dir_all(&root).unwrap();
+        root
+    }
+}
