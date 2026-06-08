@@ -9,20 +9,23 @@ import {
 } from "./index.js";
 
 const [, , command, ...args] = process.argv;
+const jsonOutput = args.includes("--json");
 
 try {
   if (command === "validate") {
     const target = requiredArg(args[0], "validate requires <package-or-manifest>");
     const result = validateWidgetPackage(target);
-    console.log(`Valid: ${result.ok ? "yes" : "no"}`);
-    for (const line of formatDiagnostics(result)) console.log(line);
+    writeResult(result, () => {
+      console.log(`Valid: ${result.ok ? "yes" : "no"}`);
+      for (const line of formatDiagnostics(result)) console.log(line);
+    });
     process.exit(result.ok ? 0 : 1);
   }
 
   if (command === "inspect") {
     const target = requiredArg(args[0], "inspect requires <zip>");
     const result = inspectWidgetZip(target);
-    console.log(formatInspectResult(result));
+    writeResult(result, () => console.log(formatInspectResult(result)));
     process.exit(result.ok ? 0 : 1);
   }
 
@@ -32,7 +35,7 @@ try {
     const includeSource = args.includes("--include-source");
     const includeLockfiles = args.includes("--include-lockfiles");
     const result = packageWidget(target, { outDir, includeSource, includeLockfiles });
-    console.log(result.outputPath);
+    writeResult(result, () => console.log(result.outputPath));
     process.exit(0);
   }
 
@@ -47,14 +50,19 @@ try {
       id: optionValue(args, "--id"),
       name: optionValue(args, "--name")
     });
-    console.log(destination);
+    writeResult({ destination }, () => console.log(destination));
     process.exit(0);
   }
 
   console.log(helpText());
   process.exit(command ? 1 : 0);
 } catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
+  const message = error instanceof Error ? error.message : String(error);
+  if (jsonOutput) {
+    console.error(JSON.stringify({ ok: false, errors: [message] }, null, 2));
+  } else {
+    console.error(message);
+  }
   process.exit(1);
 }
 
@@ -82,6 +90,17 @@ function helpText() {
     "  working-kit-widget validate <package-or-manifest>",
     "  working-kit-widget inspect <zip>",
     "  working-kit-widget package <package-dir> --out <dir>",
-    "  working-kit-widget init <dir> --renderer module|iframe"
+    "  working-kit-widget init <dir> --renderer module|iframe",
+    "",
+    "Options:",
+    "  --json    Print machine-readable JSON"
   ].join("\n");
+}
+
+function writeResult(value: unknown, writeText: () => void) {
+  if (jsonOutput) {
+    console.log(JSON.stringify(value, null, 2));
+  } else {
+    writeText();
+  }
 }

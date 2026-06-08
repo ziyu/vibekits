@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   cpSync,
@@ -18,6 +17,7 @@ import {
   type WidgetContributionDescriptor,
   type WidgetManifest
 } from "@working-kit/shared";
+import { createZip, readZip } from "./zip.js";
 
 export interface DiagnosticResult {
   ok: boolean;
@@ -94,26 +94,23 @@ export function inspectWidgetZip(zipPath: string): InspectResult {
     return { ok: false, errors: [`zip file was not found: ${absoluteZip}`], warnings, files: [] };
   }
 
-  const listResult = runZipTool("unzip", ["-Z1", absoluteZip], "inspect zip contents");
-  if (!listResult.ok) {
-    return { ok: false, errors: [listResult.error], warnings, files: [] };
+  let entries: ReturnType<typeof readZip>;
+  try {
+    entries = readZip(readFileSync(absoluteZip));
+  } catch (error) {
+    return { ok: false, errors: [`failed to read zip: ${formatError(error)}`], warnings, files: [] };
   }
 
-  const files = listResult.stdout
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
+  const files = entries.map((entry) => entry.path);
   const manifestEntry = findManifestEntry(files);
   if (!manifestEntry) {
     return { ok: false, errors: ["manifest.json was not found in the zip"], warnings, files };
   }
 
-  const manifestResult = runZipTool("unzip", ["-p", absoluteZip, manifestEntry], "read manifest.json from zip");
-  if (!manifestResult.ok) {
-    return { ok: false, errors: [manifestResult.error], warnings, files };
-  }
+  const manifestFile = entries.find((entry) => entry.path === manifestEntry);
+  if (!manifestFile) return { ok: false, errors: ["manifest.json was not found in the zip"], warnings, files };
 
-  const parsed = parseJson(manifestResult.stdout, "manifest.json");
+  const parsed = parseJson(manifestFile.data.toString("utf8"), "manifest.json");
   if (!parsed.ok) return { ok: false, errors: parsed.errors, warnings, files };
 
   const validation = validateWidgetManifest(parsed.value);
@@ -158,9 +155,9 @@ export function packageWidget(packageDir: string, options: PackageOptions): Pack
     includeLockfiles: options.includeLockfiles === true
   });
 
-  const zipResult = runZipTool("zip", ["-qr", outputPath, packageName], "create widget zip", stagingRoot);
+  const zip = createZip(collectZipFiles(stagingRoot, packageName));
+  writeFileSync(outputPath, zip);
   rmSync(stagingRoot, { force: true, recursive: true });
-  if (!zipResult.ok) throw new Error(zipResult.error);
 
   return { outputPath, manifest, warnings: validation.warnings };
 }
@@ -320,6 +317,29 @@ function shouldCopy(sourceRoot: string, source: string, options: { includeLockfi
   return true;
 }
 
+function collectZipFiles(root: string, packageName: string) {
+  const packageRoot = resolve(root, packageName);
+  const files: Array<{ path: string; data: Buffer }> = [];
+  visit(packageRoot);
+  files.sort((left, right) => left.path.localeCompare(right.path));
+  return files;
+
+  function visit(dir: string) {
+    for (const name of readdirSync(dir).sort()) {
+      const absolute = resolve(dir, name);
+      const stats = statSync(absolute);
+      if (stats.isDirectory()) {
+        visit(absolute);
+      } else if (stats.isFile()) {
+        files.push({
+          path: `${packageName}/${relative(packageRoot, absolute).replaceAll("\\", "/")}`,
+          data: readFileSync(absolute)
+        });
+      }
+    }
+  }
+}
+
 function resolveManifestPath(target: string): string {
   if (extname(target) === ".json") return target;
   return resolve(target, "manifest.json");
@@ -349,31 +369,13 @@ function rewriteJson(path: string, update: (value: Record<string, unknown>) => R
   writeFileSync(path, `${JSON.stringify(update(value), null, 2)}\n`);
 }
 
-function runZipTool(
-  command: "zip" | "unzip",
-  args: string[],
-  action: string,
-  cwd?: string
-): { ok: true; stdout: string } | { ok: false; error: string } {
-  const result = spawnSync(command, args, { cwd, encoding: "utf8" });
-  if (result.error) {
-    return {
-      ok: false,
-      error: `${action} failed because "${command}" is not available. Install zip/unzip or use a host packaging flow.`
-    };
-  }
-  if (result.status !== 0) {
-    return {
-      ok: false,
-      error: `${action} failed with status ${result.status ?? "unknown"}: ${result.stderr.trim()}`
-    };
-  }
-  return { ok: true, stdout: result.stdout };
-}
-
 function formatContributions(contributions: WidgetContributionDescriptor[]) {
   if (contributions.length === 0) return "(none)";
   return contributions.map((item) => `${item.slot}:${item.id}`).join(", ");
+}
+
+function formatError(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
 }
 
 function isInside(root: string, target: string) {

@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -50,9 +49,7 @@ describe("widget tools", () => {
     expect(result).toEqual({ ok: true, errors: [], warnings: [] });
   });
 
-  const itWithZipTools = hasZipTools() ? it : it.skip;
-
-  itWithZipTools("packages and inspects a widget zip", () => {
+  it("packages and inspects a widget zip", () => {
     const root = tempDir();
     const widgetRoot = join(root, "sample");
     const outDir = join(root, "out");
@@ -70,7 +67,7 @@ describe("widget tools", () => {
     expect(inspected.files).toContain("com.example.sample/dist/module.js");
   });
 
-  itWithZipTools("does not package previous widget zips from dist", () => {
+  it("does not package previous widget zips from dist", () => {
     const root = tempDir();
     const widgetRoot = join(root, "sample");
     const outDir = join(widgetRoot, "dist/widgets");
@@ -131,10 +128,4 @@ function validManifest(overrides: Record<string, unknown> = {}) {
     ],
     ...overrides
   };
-}
-
-function hasZipTools() {
-  const zip = spawnSync("zip", ["-v"], { stdio: "ignore" });
-  const unzip = spawnSync("unzip", ["-v"], { stdio: "ignore" });
-  return zip.status === 0 && unzip.status === 0;
 }

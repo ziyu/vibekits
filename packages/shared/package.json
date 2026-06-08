@@ -1,17 +1,25 @@
 {
   "name": "@working-kit/shared",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
+  "description": "Shared manifest schema, types, and validation helpers for Working Kit widgets.",
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     }
   },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node ../../scripts/clean-dist.mjs dist && tsc -p tsconfig.json",
     "test": "vitest run --exclude=dist/**"
   },
   "devDependencies": {

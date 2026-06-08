@@ -190,6 +190,27 @@ toolchain.
 If your package does not need a build step, point manifest entries directly at
 the files you want to ship.
 
+## CLI
+
+The widget CLI is published as `@working-kit/widget-tools` and exposes the
+`working-kit-widget` binary.
+
+Run it without installing:
+
+```text
+npm exec --package @working-kit/widget-tools -- working-kit-widget validate .
+pnpm dlx @working-kit/widget-tools validate .
+yarn dlx @working-kit/widget-tools validate .
+bunx @working-kit/widget-tools validate .
+```
+
+Or install it in a widget package:
+
+```text
+<pm> add -D @working-kit/widget-tools
+working-kit-widget validate .
+```
+
 ## Validate
 
 Validate the package before installing it:
@@ -214,6 +235,9 @@ Create a zip:
 ```text
 working-kit-widget package . --out dist/widgets
 ```
+
+The package command uses a pure Node.js zip implementation and does not require
+system `zip` or `unzip` commands.
 
 This creates:
 
@@ -247,6 +271,9 @@ Inspect prints:
 - contributions
 - file count
 - validation errors
+
+Add `--json` to `validate`, `package`, `inspect`, or `init` when calling the CLI
+from CI, scripts, or AI-agent skills.
 
 ## Install For Testing
 

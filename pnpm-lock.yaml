@@ -114,7 +114,7 @@ importers:
   packages/widget-tools:
     dependencies:
       '@working-kit/shared':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../shared
     devDependencies:
       typescript:
