@@ -1,15 +1,20 @@
 # Working Kit Widget Author Skill Design
 
-This document designs a Codex skill for helping external developers and other
-AI agents create or modify Working Kit widget packages.
+This document designs a Codex skill for creating, modifying, validating, and
+packaging Working Kit widget packages.
 
-The skill is not for maintaining the Working Kit host app. It is for authoring
-installable widget packages that can be imported by the app as folders or
-`.wk-widget.zip` files.
+The skill's world is deliberately small:
+
+```text
+widget package in, .wk-widget.zip out
+```
+
+It should help an AI agent work inside any ordinary developer directory and
+produce a valid widget package.
 
 ## Skill Name
 
-Recommended skill folder name:
+Recommended folder name:
 
 ```text
 working-kit-widget-author
@@ -19,103 +24,112 @@ Recommended metadata:
 
 ```yaml
 name: working-kit-widget-author
-description: Create, modify, package, and validate Working Kit desktop widget packages for external developers. Use when building .wk-widget.zip packages, editing widget manifests, implementing module or iframe surfaces, adding dashboard/settings/tab/overlay/background/action contributions, or debugging a widget package. Do not use for modifying the Working Kit host app or preinstalled widget catalog.
+description: Create, modify, validate, package, and debug Working Kit desktop widget packages. Use when authoring .wk-widget.zip packages, editing manifest.json, implementing module or iframe surfaces, adding dashboard/settings/tab/overlay/background/action contributions, or fixing widget package validation errors.
 ```
 
-## Audience
+## Core Mental Model
 
-The skill is for:
+The skill answers three questions.
 
-- External widget developers.
-- AI agents helping those developers.
-- Maintainers editing a standalone widget package outside the Working Kit app.
+### 1. Where Am I?
 
-The skill must assume the widget package may live in any repository, not inside
-the Working Kit monorepo.
+Classify the current working directory before editing:
 
-## Non-Goals
+- If it contains `manifest.json`, treat it as the widget package.
+- If it contains one obvious child directory with `manifest.json`, use that child.
+- If it contains multiple widget packages, pick the one named by the user or ask
+  for the target directory.
+- If no widget package exists and the user wants a new widget, create a new
+  package directory.
 
-The skill must not:
+Do not assume the directory is a JavaScript project. A minimal widget can be
+plain HTML or plain JavaScript.
 
-- Modify `apps/desktop`.
-- Modify `preinstalled-widgets.json`.
-- Modify Tauri resources or app-bundled widget zips.
-- Add or remove preinstalled widgets.
-- Depend on the current Working Kit repository layout.
-- Assume a specific package manager.
-- Require the widget author to use TypeScript, React, Vite, or pnpm.
+### 2. What Widget Am I Making?
 
-The skill can explain how to package a widget so the app can import it. It must
-not manage the app's release-time preinstall list.
+Decide or infer:
+
+- renderer: `module` or `iframe`
+- surfaces: `main`, `settings`, `overlay`, `tab`, `background`, or custom names
+- contributions: dashboard card, settings section, nav tab, overlay route,
+  widget action, background
+- permissions needed by runtime calls
+- whether existing ids and storage keys must stay stable
+
+### 3. How Do I Prove It Works?
+
+Use the widget CLI as the source of truth:
+
+```text
+working-kit-widget validate . --json
+working-kit-widget package . --out dist/widgets --json
+working-kit-widget inspect <zip> --json
+```
+
+Fix validation errors and repeat until the package is valid.
 
 ## Package Manager Policy
 
-The skill must be package-manager agnostic.
+Respect the package's existing tooling.
 
-When a package already has a lockfile or scripts, follow that package:
+Infer package manager from lockfiles:
 
 ```text
-package-lock.json -> npm
-pnpm-lock.yaml    -> pnpm
-yarn.lock         -> yarn
-bun.lockb/bun.lock -> bun
+package-lock.json    -> npm
+pnpm-lock.yaml       -> pnpm
+yarn.lock            -> yarn
+bun.lock/bun.lockb   -> bun
 ```
 
-If no package manager is obvious, ask the developer or use neutral wording:
+If no package manager is clear, use neutral wording:
 
 ```text
 <pm> install
 <pm> run build
-<pm> run package:widget
 ```
 
-The skill may create scripts in `package.json`, but should not require one
-specific runner. The expected script names are stable; the command runner is
-not:
+When the widget CLI is missing, add or suggest `@working-kit/widget-tools` using
+the inferred package manager. Do not force one package manager.
 
-```json
-{
-  "scripts": {
-    "build": "...",
-    "package:widget": "..."
-  }
-}
-```
-
-## Supported Widget Shape
-
-A normal external widget package should contain:
+Examples:
 
 ```text
-my-widget/
-  package.json
-  manifest.json
-  src/
-  dist/
-  scripts/
+npm exec --package @working-kit/widget-tools -- working-kit-widget validate . --json
+pnpm dlx @working-kit/widget-tools validate . --json
+yarn dlx @working-kit/widget-tools validate . --json
+bunx @working-kit/widget-tools validate . --json
 ```
 
-Only runtime files need to be present in the final zip:
+## Create Workflow
 
-```text
-my-widget.wk-widget.zip
-  manifest.json
-  dist/
-  package.json       optional
-  README.md          optional
-```
+1. Determine the target directory.
+2. Choose `module` or `iframe`.
+3. Prefer `working-kit-widget init <dir> --renderer module|iframe` when the CLI
+   is available.
+4. Write or adjust `manifest.json`.
+5. Implement entry files for declared surfaces.
+6. Add package scripts only when useful for the local project.
+7. Run build if the package has a build step.
+8. Run validate, package, and inspect with `--json`.
+9. Report the zip path plus declared surfaces, contributions, and permissions.
 
-The zip must not require:
+## Modify Workflow
 
-- `node_modules`
-- source files
-- monorepo import paths
-- host app code
-- generated preinstall catalogs
+1. Read `manifest.json`.
+2. Inspect existing source files and package scripts.
+3. Preserve stable identifiers unless the user explicitly asks:
+   - widget `id`
+   - surface ids
+   - contribution ids
+   - storage/settings keys
+4. Make the requested source and manifest edits.
+5. Run the package's build if needed.
+6. Run validate, package, and inspect with `--json`.
+7. Report behavior changes and any data migration risk.
 
 ## Manifest Contract
 
-The skill should guide agents to author `manifest.json` first.
+The skill should treat `manifest.json` as the package contract.
 
 Required fields:
 
@@ -127,7 +141,7 @@ Required fields:
   "version": "1.0.0",
   "description": "Short widget description.",
   "author": "Author",
-  "entry": "dist/module.js",
+  "entry": "src/module.js",
   "icon": "sparkles",
   "permissions": ["storage", "settings", "overlay"],
   "defaultWindow": {
@@ -141,7 +155,7 @@ Required fields:
   "settingsSchema": {},
   "surfaces": {
     "main": {
-      "entry": "dist/module.js",
+      "entry": "src/module.js",
       "renderer": "module"
     }
   },
@@ -178,18 +192,19 @@ notification
 settings
 ```
 
-Supported renderer modes for external packages:
+Supported renderer modes:
 
 ```text
 module
 iframe
 ```
 
-## Module Surface Contract
+## Module Surface
 
-For `renderer: "module"`, the built entry should export `mount(context)`:
+For `renderer: "module"`, the entry should export `mount(context)` or a default
+function.
 
-```ts
+```js
 export function mount(context) {
   const { container, runtime, widget, surface, contribution, route } = context;
   container.textContent = widget.name;
@@ -197,135 +212,86 @@ export function mount(context) {
 }
 ```
 
-The skill should tell agents:
+Use module surfaces when the widget needs direct runtime access or lifecycle
+cleanup.
 
-- `container` is the mount point.
-- `runtime.storage` and `runtime.settings` are widget-scoped.
-- `runtime.overlay.open(surface, options)` opens another widget surface.
-- `runtime.window.closeCurrent()` closes the current desktop overlay window.
-- `runtime.window.startDrag()` starts native dragging for desktop overlay
-  windows.
-- Only call capabilities declared in `manifest.permissions`.
-- Keep widget-specific domain types inside the widget package.
+Common runtime calls:
 
-## Iframe Surface Contract
+```js
+runtime.storage.get("key", null);
+runtime.settings.set("intervalMinutes", 30);
+runtime.overlay.open("overlay");
+runtime.notification.send({ title: "Break", body: "Stand up." });
+runtime.window.closeCurrent();
+runtime.window.startDrag();
+```
 
-For `renderer: "iframe"`, the entry is an HTML document. It can call the host
-through the public bridge or SDK client when available.
+Declare every capability used in `manifest.permissions`.
 
-The skill should prefer `iframe` when:
+## Iframe Surface
 
-- The developer wants stronger isolation.
-- The widget is mostly static HTML/CSS/JS.
-- The widget should avoid running module JS directly in the host webview.
+For `renderer: "iframe"`, the entry is an HTML document. Prefer iframe when the
+widget is simple, mostly static, or benefits from stronger browser isolation.
 
-The skill should prefer `module` when:
+## Useful Guardrails
 
-- The widget needs direct mount lifecycle.
-- The package is trusted by the user.
-- The widget needs compact integration with host runtime services.
-
-## Workflow: Create A New Widget
-
-1. Ask for the widget purpose, desired surfaces, and package manager only when
-   not inferable.
-2. Create or update `manifest.json`.
-3. Create source files for each surface.
-4. Add `build` and `package:widget` scripts without assuming a specific package
-   manager.
-5. Build into `dist/`.
-6. Zip runtime files into `<id>-<version>.wk-widget.zip`.
-7. Validate the zip contents.
-8. Validate the manifest.
-9. Report the output zip path and the contributions it declares.
-
-The skill should not ask the developer to modify the Working Kit app.
-
-## Workflow: Modify An Existing Widget
-
-1. Read `manifest.json`.
-2. Inspect existing package scripts and lockfiles to infer the package manager.
-3. Preserve stable identifiers unless the developer explicitly asks:
-   - widget `id`
-   - surface IDs
-   - contribution IDs
-   - storage/settings keys
-4. Make the requested source and manifest edits.
-5. Rebuild and repackage.
-6. Validate the new zip.
-7. Explain behavioral changes and any data migration risk.
+- Use `working-kit-widget`; do not hand-roll zip packaging.
+- Do not skip `validate` and `inspect`.
+- Do not declare permissions the widget does not use.
+- Do not call runtime capabilities that are not declared.
+- Do not change widget id, surface ids, contribution ids, or storage/settings
+  keys unless the user explicitly accepts the compatibility impact.
+- Do not overwrite existing files before identifying the target package.
+- Do not put `node_modules` in the zip.
+- Do not include unrelated source files unless the user asks for a source bundle.
 
 ## Validation Checklist
 
-The skill should perform or recommend:
+Required commands:
 
 ```text
-<pm> install        if dependencies are missing
-<pm> run build
-<pm> run package:widget
-unzip -t <zip>
+working-kit-widget validate . --json
+working-kit-widget package . --out dist/widgets --json
+working-kit-widget inspect <zip> --json
 ```
 
-Manifest validation should check:
+Validation should confirm:
 
-- Valid DNS-like lowercase widget ID.
-- Semver-like version.
-- Safe relative `entry` and surface entries.
-- Only supported permissions.
-- Only supported contribution slots.
-- Only supported renderer modes.
-- Default and surface window sizes are positive.
-
-Zip validation should check:
-
-- `manifest.json` exists at package root or under one top-level folder.
-- Every declared `entry` exists in the zip.
-- The zip does not contain `node_modules`.
-- The zip does not contain stale build artifacts unrelated to declared entries.
-- The zip does not contain host app source files.
+- manifest id is DNS-like lowercase text
+- version is semver-like
+- entry paths are safe relative paths
+- every declared entry exists
+- contribution surfaces exist
+- permissions are supported
+- contribution slots are supported
+- renderer modes are supported
+- zip does not contain `node_modules`
 
 ## Skill File Structure
 
-Recommended skill implementation:
+Recommended implementation:
 
 ```text
 working-kit-widget-author/
   SKILL.md
   references/
     package-contract.md
-    module-surface.md
-    iframe-surface.md
+    runtime-api.md
     validation.md
-  assets/
-    module-template/
-      package.json
-      manifest.json
-      src/module.js
-      scripts/package-widget.js
 ```
 
-`SKILL.md` should stay concise and load references only when needed.
+`SKILL.md` should stay short. References should contain detailed field lists,
+runtime examples, and troubleshooting notes.
 
-## Guardrails
-
-The skill must refuse or redirect requests to:
-
-- Add widget UI directly to the Working Kit host app.
-- Modify the app's preinstalled widget catalog.
-- Modify app resources or official bundled zips.
-- Store widget-specific business types in shared SDK packages.
-- Create native-code extensions for v1 widgets.
-
-When the developer needs their widget to become an official preinstalled
-Working Kit widget, the skill should produce a normal `.wk-widget.zip` and tell
-them that app maintainers must handle preinstall packaging separately.
+Do not bundle widget templates into the skill. Use `working-kit-widget init` for
+starters so the skill and CLI do not drift.
 
 ## Expected Result
 
-After the skill runs on a create or modify task, the developer should have:
+After the skill runs, the developer should have:
 
-- A standalone widget package.
-- A valid `manifest.json`.
-- Built runtime assets in `dist/`.
-- A `.wk-widget.zip` that can be imported through the Working Kit app.
-- A concise validation summary.
+- a widget package directory
+- a valid `manifest.json`
+- implemented surface entry files
+- a generated `.wk-widget.zip`
+- a validation summary from `validate` and `inspect`

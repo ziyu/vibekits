@@ -1,3 +1,5 @@
+use serde::Deserialize;
+use sha2::{Digest, Sha256};
 use std::{
     fs,
     fs::File,
@@ -5,13 +7,13 @@ use std::{
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
-use serde::Deserialize;
-use sha2::{Digest, Sha256};
 use tauri::{path::BaseDirectory, AppHandle, Manager};
 
 use crate::{
     ids::safe_widget_id,
-    models::{PreinstalledWidgetMetadata, WidgetEntryDocument, WidgetInstallRecord, WidgetManifest},
+    models::{
+        PreinstalledWidgetMetadata, WidgetEntryDocument, WidgetInstallRecord, WidgetManifest,
+    },
     storage::{ensure_app_dir, read_registry, write_registry},
 };
 
@@ -53,11 +55,15 @@ pub(crate) fn list_installed_plugins(app: AppHandle) -> Result<Vec<WidgetInstall
 }
 
 #[tauri::command]
-pub(crate) fn sync_preinstalled_widgets(app: AppHandle) -> Result<Vec<WidgetInstallRecord>, String> {
+pub(crate) fn sync_preinstalled_widgets(
+    app: AppHandle,
+) -> Result<Vec<WidgetInstallRecord>, String> {
     sync_preinstalled_widgets_inner(&app)
 }
 
-pub(crate) fn sync_preinstalled_widgets_inner(app: &AppHandle) -> Result<Vec<WidgetInstallRecord>, String> {
+pub(crate) fn sync_preinstalled_widgets_inner(
+    app: &AppHandle,
+) -> Result<Vec<WidgetInstallRecord>, String> {
     let Some(resource_dir) = resolve_preinstalled_widgets_dir(app) else {
         return read_registry(app);
     };
@@ -67,18 +73,25 @@ pub(crate) fn sync_preinstalled_widgets_inner(app: &AppHandle) -> Result<Vec<Wid
     }
 
     let catalog: PreinstalledWidgetCatalog =
-        serde_json::from_str(&fs::read_to_string(catalog_path).map_err(to_string)?).map_err(to_string)?;
+        serde_json::from_str(&fs::read_to_string(catalog_path).map_err(to_string)?)
+            .map_err(to_string)?;
     let mut registry = read_registry(app)?;
 
     for entry in catalog.widgets {
         let zip_path = resource_dir.join(&entry.file_name);
         if !zip_path.exists() {
-            return Err(format!("preinstalled widget zip is missing: {}", entry.file_name));
+            return Err(format!(
+                "preinstalled widget zip is missing: {}",
+                entry.file_name
+            ));
         }
 
         let package_hash = sha256_file(&zip_path)?;
         if !entry.sha256.is_empty() && entry.sha256 != package_hash {
-            return Err(format!("preinstalled widget hash mismatch: {}", entry.file_name));
+            return Err(format!(
+                "preinstalled widget hash mismatch: {}",
+                entry.file_name
+            ));
         }
 
         sync_preinstalled_widget(app, &mut registry, &entry, &zip_path, &package_hash)?;
@@ -237,6 +250,16 @@ pub(crate) fn read_widget_entry(
     surface: Option<String>,
 ) -> Result<WidgetEntryDocument, String> {
     let registry = read_registry(&app)?;
+    let app_dir = ensure_app_dir(&app)?;
+    read_widget_entry_from_app_dir(&app_dir, &registry, &widget_id, surface.as_deref())
+}
+
+fn read_widget_entry_from_app_dir(
+    app_dir: &Path,
+    registry: &[WidgetInstallRecord],
+    widget_id: &str,
+    surface: Option<&str>,
+) -> Result<WidgetEntryDocument, String> {
     let record = registry
         .iter()
         .find(|item| item.manifest.id == widget_id)
@@ -245,12 +268,11 @@ pub(crate) fn read_widget_entry(
     if !record.enabled {
         return Err("widget is disabled".into());
     }
-    let entry = resolve_surface_entry(&record.manifest, surface.as_deref())?;
+    let entry = resolve_surface_entry(&record.manifest, surface)?;
     if entry.starts_with('/') || entry.contains("..") {
         return Err("manifest entry must stay inside the widget package".into());
     }
 
-    let app_dir = ensure_app_dir(&app)?;
     let plugin_dir = app_dir.join(PLUGINS_DIR).join(safe_widget_id(&widget_id));
     let entry_path = plugin_dir.join(entry);
     let plugin_root = fs::canonicalize(&plugin_dir).map_err(to_string)?;
@@ -325,7 +347,10 @@ fn sync_preinstalled_widget(
         }
     }
 
-    let enabled = existing.as_ref().map(|record| record.enabled).unwrap_or(true);
+    let enabled = existing
+        .as_ref()
+        .map(|record| record.enabled)
+        .unwrap_or(true);
     let preinstalled = Some(PreinstalledWidgetMetadata {
         bundle_id: catalog_entry.id.clone(),
         bundled_version: catalog_entry.version.clone(),
@@ -368,6 +393,26 @@ fn install_widget_package(
     preinstalled: Option<PreinstalledWidgetMetadata>,
 ) -> Result<WidgetInstallRecord, String> {
     let app_dir = ensure_app_dir(app)?;
+    install_widget_package_into_app_dir(
+        &app_dir,
+        source_path,
+        source,
+        enabled,
+        package_hash,
+        source_location,
+        preinstalled,
+    )
+}
+
+fn install_widget_package_into_app_dir(
+    app_dir: &Path,
+    source_path: &Path,
+    source: &str,
+    enabled: bool,
+    package_hash: Option<String>,
+    source_location: Option<String>,
+    preinstalled: Option<PreinstalledWidgetMetadata>,
+) -> Result<WidgetInstallRecord, String> {
     let incoming_dir = app_dir
         .join(".incoming")
         .join(format!("widget-{}", now_millis()));
@@ -387,7 +432,8 @@ fn install_widget_package(
     if plugin_dir.exists() {
         fs::remove_dir_all(&plugin_dir).map_err(to_string)?;
     }
-    fs::create_dir_all(plugin_dir.parent().ok_or("invalid plugin directory")?).map_err(to_string)?;
+    fs::create_dir_all(plugin_dir.parent().ok_or("invalid plugin directory")?)
+        .map_err(to_string)?;
     move_package_into_place(&package_root, &plugin_dir).map_err(to_string)?;
     if incoming_dir.exists() {
         fs::remove_dir_all(&incoming_dir).map_err(to_string)?;
@@ -505,7 +551,10 @@ fn validate_manifest(manifest: &WidgetManifest, package_root: &Path) -> Result<(
             return Err("contribution id, label, and surface are required".into());
         }
         if !ALLOWED_CONTRIBUTION_SLOTS.contains(&contribution.slot.as_str()) {
-            return Err(format!("unsupported contribution slot: {}", contribution.slot));
+            return Err(format!(
+                "unsupported contribution slot: {}",
+                contribution.slot
+            ));
         }
         if contribution.surface.starts_with('/') || contribution.surface.contains("..") {
             return Err("contribution surface must stay inside the widget package".into());
@@ -542,7 +591,10 @@ fn validate_window(window: &crate::models::WidgetWindowDefaults) -> Result<(), S
     Ok(())
 }
 
-fn resolve_surface_entry(manifest: &WidgetManifest, surface: Option<&str>) -> Result<String, String> {
+fn resolve_surface_entry(
+    manifest: &WidgetManifest,
+    surface: Option<&str>,
+) -> Result<String, String> {
     let surface = surface.unwrap_or("main");
     if let Some(surface_manifest) = manifest.surfaces.get(surface) {
         return Ok(surface_manifest.entry.clone());
@@ -639,13 +691,10 @@ fn to_string(error: impl std::fmt::Display) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::{
-        collections::HashMap,
-        fs,
-        path::PathBuf,
-    };
+    use std::{collections::HashMap, fs, fs::File, io::Write, path::PathBuf};
 
     use serde_json::json;
+    use zip::{write::SimpleFileOptions, ZipWriter};
 
     use super::*;
     use crate::models::{WidgetContributionManifest, WidgetSurfaceManifest, WidgetWindowDefaults};
@@ -701,8 +750,80 @@ mod tests {
         });
 
         let error = validate_manifest(&manifest, &root).unwrap_err();
-        assert_eq!(error, "contribution references an unknown surface: bad -> missing");
+        assert_eq!(
+            error,
+            "contribution references an unknown surface: bad -> missing"
+        );
         let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn install_zip_into_app_dir_and_read_entry() {
+        let app_dir = test_package_root("app-data");
+        let zip_path = app_dir.join("skill-widget.zip");
+        write_widget_zip(&zip_path);
+
+        let record = install_widget_package_into_app_dir(
+            &app_dir,
+            &zip_path,
+            "local-zip",
+            true,
+            Some("test-hash".into()),
+            Some(zip_path.to_string_lossy().to_string()),
+            None,
+        )
+        .unwrap();
+        let registry = vec![record.clone()];
+
+        assert_eq!(record.manifest.id, "com.example.native-test");
+        assert_eq!(record.source, "local-zip");
+        assert_eq!(
+            record.source_path.as_deref(),
+            Some(zip_path.to_string_lossy().as_ref())
+        );
+        assert!(app_dir
+            .join(PLUGINS_DIR)
+            .join("com.example.native-test")
+            .join("module.js")
+            .exists());
+
+        let entry = read_widget_entry_from_app_dir(
+            &app_dir,
+            &registry,
+            "com.example.native-test",
+            Some("main"),
+        )
+        .unwrap();
+
+        assert!(entry.html.contains("export function mount"));
+        let _ = fs::remove_dir_all(app_dir);
+    }
+
+    #[test]
+    fn install_external_zip_from_env_when_provided() {
+        let Ok(zip_path) = std::env::var("WORKING_KIT_INSTALL_ZIP_UNDER_TEST") else {
+            return;
+        };
+        let zip_path = PathBuf::from(zip_path);
+        let app_dir = test_package_root("external-app-data");
+
+        let record = install_widget_package_into_app_dir(
+            &app_dir,
+            &zip_path,
+            "local-zip",
+            true,
+            Some("external-test-hash".into()),
+            Some(zip_path.to_string_lossy().to_string()),
+            None,
+        )
+        .unwrap();
+        let registry = vec![record.clone()];
+        let entry =
+            read_widget_entry_from_app_dir(&app_dir, &registry, &record.manifest.id, Some("main"))
+                .unwrap();
+
+        assert!(!entry.html.trim().is_empty());
+        let _ = fs::remove_dir_all(app_dir);
     }
 
     fn valid_manifest() -> WidgetManifest {
@@ -734,5 +855,19 @@ mod tests {
         let root = std::env::temp_dir().join(format!("working-kit-{name}-{}", now_millis()));
         fs::create_dir_all(&root).unwrap();
         root
+    }
+
+    fn write_widget_zip(path: &Path) {
+        let file = File::create(path).unwrap();
+        let mut zip = ZipWriter::new(file);
+        let options = SimpleFileOptions::default();
+        let manifest = serde_json::to_string(&valid_manifest()).unwrap();
+
+        zip.start_file("skill-widget/manifest.json", options)
+            .unwrap();
+        zip.write_all(manifest.as_bytes()).unwrap();
+        zip.start_file("skill-widget/module.js", options).unwrap();
+        zip.write_all(b"export function mount() {}\n").unwrap();
+        zip.finish().unwrap();
     }
 }
