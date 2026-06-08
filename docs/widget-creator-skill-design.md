@@ -1,4 +1,4 @@
-# VibeKits Widget Author Skill Design
+# VibeKits Widget Creator Skill Design
 
 This document designs a Codex skill for creating, modifying, validating, and
 packaging VibeKits widget packages.
@@ -17,13 +17,13 @@ produce a valid widget package.
 Recommended folder name:
 
 ```text
-vibekits-widget-author
+vibekits-widget-creator
 ```
 
 Recommended metadata:
 
 ```yaml
-name: vibekits-widget-author
+name: vibekits-widget-creator
 description: Create, modify, validate, package, and debug VibeKits desktop widget packages. Use when authoring .vibekits-widget.zip packages, editing manifest.json, implementing module or iframe surfaces, adding dashboard/settings/tab/overlay/background/action contributions, or fixing widget package validation errors.
 ```
 
@@ -272,7 +272,7 @@ Validation should confirm:
 Recommended implementation:
 
 ```text
-vibekits-widget-author/
+vibekits-widget-creator/
   SKILL.md
   references/
     package-contract.md

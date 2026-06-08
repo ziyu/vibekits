@@ -1,9 +1,9 @@
 ---
-name: vibekits-widget-author
+name: vibekits-widget-creator
 description: Create, modify, validate, package, and debug VibeKits desktop widget packages. Use when authoring .vibekits-widget.zip packages, editing manifest.json, implementing module or iframe surfaces, adding dashboard/settings/tab/overlay/background/action contributions, or fixing widget package validation errors.
 ---
 
-# VibeKits Widget Author
+# VibeKits Widget Creator
 
 Work from this mental model:
 

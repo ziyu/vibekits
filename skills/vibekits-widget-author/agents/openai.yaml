@@ -1,4 +1,0 @@
-interface:
-  display_name: "VibeKits Widget Author"
-  short_description: "Create and package VibeKits widgets."
-  default_prompt: "Use $vibekits-widget-author to create or modify a VibeKits widget package and produce a validated .vibekits-widget.zip."

@@ -308,7 +308,7 @@ dependencies.
 
 ## Relationship To The Skill
 
-The future `vibekits-widget-author` skill should be a thin procedural layer
+The future `vibekits-widget-creator` skill should be a thin procedural layer
 over this DevKit.
 
 The skill should:
@@ -355,7 +355,7 @@ catalogs, or rely on this repository's maintained widget packages.
 
 ### Phase 5: Skill
 
-- Create `vibekits-widget-author` skill.
+- Create `vibekits-widget-creator` skill.
 - Keep `SKILL.md` concise.
 - Reference DevKit docs and CLI commands.
 - Include only templates or scripts that are useful outside this repository.
