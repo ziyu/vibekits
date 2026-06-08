@@ -5,10 +5,10 @@
   "private": true,
   "scripts": {
     "build": "node -e \"console.log('No build step required for this starter.')\"",
-    "package:widget": "working-kit-widget package . --out dist/widgets",
-    "validate:widget": "working-kit-widget validate ."
+    "package:widget": "vibekits-widget package . --out dist/widgets",
+    "validate:widget": "vibekits-widget validate ."
   },
   "devDependencies": {
-    "@working-kit/widget-tools": "^0.1.0"
+    "@vibekits/widget-tools": "^0.1.0"
   }
 }

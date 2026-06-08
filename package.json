@@ -1,18 +1,18 @@
 {
-  "name": "working-kit",
+  "name": "vibekits",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.1.2",
   "scripts": {
-    "dev": "pnpm --filter @working-kit/desktop dev",
+    "dev": "pnpm --filter @vibekits/desktop dev",
     "build": "pnpm -r build",
     "build:preinstalled": "node scripts/build-preinstalled-widgets.mjs",
-    "build:web": "pnpm --filter @working-kit/desktop build",
+    "build:web": "pnpm --filter @vibekits/desktop build",
     "test": "pnpm -r test",
-    "widget": "pnpm --filter @working-kit/shared build && pnpm --filter @working-kit/widget-tools build && node packages/widget-tools/dist/cli.js",
+    "widget": "pnpm --filter @vibekits/shared build && pnpm --filter @vibekits/widget-tools build && node packages/widget-tools/dist/cli.js",
     "test:unit": "pnpm -r test",
-    "tauri:dev": "pnpm --filter @working-kit/desktop tauri:dev",
-    "tauri:build": "pnpm --filter @working-kit/desktop tauri:build"
+    "tauri:dev": "pnpm --filter @vibekits/desktop tauri:dev",
+    "tauri:build": "pnpm --filter @vibekits/desktop tauri:build"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

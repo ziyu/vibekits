@@ -1,6 +1,6 @@
 import { ControlCenter } from "./app/ControlCenter";
 import { useEffect, useMemo, useState } from "react";
-import type { WidgetInstallRecord } from "@working-kit/shared";
+import type { WidgetInstallRecord } from "@vibekits/shared";
 import { defaultSettings, STORAGE_KEYS } from "./constants";
 import { useOverlayDocumentMode, useOverlayRoute } from "./hooks/useOverlayRoute";
 import { loadJson } from "./lib/storage";

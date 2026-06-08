@@ -1,12 +1,12 @@
 {
-  "name": "@working-kit/widget-tools",
+  "name": "@vibekits/widget-tools",
   "version": "0.1.0",
   "private": false,
-  "description": "CLI for creating, validating, packaging, and inspecting Working Kit widgets.",
+  "description": "CLI for creating, validating, packaging, and inspecting VibeKits widgets.",
   "type": "module",
   "sideEffects": false,
   "bin": {
-    "working-kit-widget": "./dist/cli.js"
+    "vibekits-widget": "./dist/cli.js"
   },
   "exports": {
     ".": {
@@ -27,7 +27,7 @@
     "test": "pnpm --dir ../shared exec tsc -p tsconfig.json && vitest run --exclude=dist/**"
   },
   "dependencies": {
-    "@working-kit/shared": "workspace:^"
+    "@vibekits/shared": "workspace:^"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

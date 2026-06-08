@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default Working Kit desktop permissions",
+  "description": "Default VibeKits desktop permissions",
   "windows": ["main", "widget-*"],
   "permissions": [
     "core:default",

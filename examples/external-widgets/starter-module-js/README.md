@@ -1,6 +1,6 @@
 # Starter Module JS
 
-Standalone Working Kit module widget starter.
+Standalone VibeKits module widget starter.
 
 ```text
 <pm> install

@@ -1,11 +1,11 @@
-import type { WidgetModuleMountContext, WidgetRuntime } from "@working-kit/widget-sdk";
+import type { WidgetModuleMountContext, WidgetRuntime } from "@vibekits/widget-sdk";
 
 const DEFAULT_MESSAGE = "先别急，保存一下手头工作";
 
 export function mount(context: WidgetModuleMountContext) {
   const { container, runtime, surface } = context;
   injectStyles();
-  container.className = "wk-flight-widget";
+  container.className = "vk-flight-widget";
 
   let cleanup = () => {};
   if (surface.id === "flyover") {
@@ -98,23 +98,23 @@ function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 function injectStyles() {
-  if (document.getElementById("wk-flight-widget-style")) return;
+  if (document.getElementById("vk-flight-widget-style")) return;
   const style = document.createElement("style");
-  style.id = "wk-flight-widget-style";
+  style.id = "vk-flight-widget-style";
   style.textContent = `
-    .wk-flight-widget { height: 100%; width: 100%; }
+    .vk-flight-widget { height: 100%; width: 100%; }
     .flight-hero { align-items: center; display: grid; gap: 14px; grid-template-columns: auto 1fr; height: 100%; }
     .flight-primary { align-items: center; background: #20242b; border: 2px solid #20242b; border-radius: 8px; box-shadow: 4px 4px 0 rgba(32,36,43,.24); color: #fff; cursor: pointer; display: inline-flex; font: inherit; font-weight: 900; gap: 8px; padding: 11px 15px; white-space: nowrap; }
     .flight-strip { background: #d9edff; border: 2px solid #20242b; border-radius: 8px; height: 74px; overflow: hidden; position: relative; }
-    .flight-track { align-items: center; animation: wk-flight-preview 6s linear infinite; display: flex; gap: 12px; left: -180px; position: absolute; top: 13px; }
+    .flight-track { align-items: center; animation: vk-flight-preview 6s linear infinite; display: flex; gap: 12px; left: -180px; position: absolute; top: 13px; }
     .mini-plane { font-size: 32px; line-height: 1; transform: rotate(12deg); }
     .message-ribbon { background: #fff7ca; border: 2px solid #20242b; border-radius: 999px; box-shadow: 4px 4px 0 rgba(32,36,43,.22); font-weight: 900; padding: 9px 14px; white-space: nowrap; }
     .desktop-flight-overlay { background: transparent; height: 100%; overflow: hidden; pointer-events: none; width: 100%; }
-    .desktop-flight { align-items: center; animation: wk-flight-flyover 8.2s linear forwards; display: flex; gap: 14px; left: -560px; position: absolute; top: 48px; }
+    .desktop-flight { align-items: center; animation: vk-flight-flyover 8.2s linear forwards; display: flex; gap: 14px; left: -560px; position: absolute; top: 48px; }
     .desktop-flight-plane { color: #20242b; font-size: 52px; line-height: 1; text-shadow: 3px 3px 0 rgba(255,255,255,.84); transform: rotate(12deg); }
     .desktop-flight-banner { background: rgba(255,247,202,.96); border: 2px solid #20242b; border-radius: 999px; box-shadow: 6px 6px 0 rgba(32,36,43,.28); color: #20242b; font-size: 24px; font-weight: 950; padding: 13px 22px; white-space: nowrap; }
-    @keyframes wk-flight-preview { from { transform: translateX(0); } to { transform: translateX(820px); } }
-    @keyframes wk-flight-flyover { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 920px)); } }
+    @keyframes vk-flight-preview { from { transform: translateX(0); } to { transform: translateX(820px); } }
+    @keyframes vk-flight-flyover { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 920px)); } }
   `;
   document.head.append(style);
 }

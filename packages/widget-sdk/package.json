@@ -1,5 +1,5 @@
 {
-  "name": "@working-kit/widget-sdk",
+  "name": "@vibekits/widget-sdk",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "test": "pnpm --dir ../shared exec tsc -p tsconfig.json && vitest run --exclude=dist/**"
   },
   "dependencies": {
-    "@working-kit/shared": "workspace:*"
+    "@vibekits/shared": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

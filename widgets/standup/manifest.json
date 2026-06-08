@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "com.workingkit.standup",
+  "id": "com.vibekits.standup",
   "name": "站立提醒",
   "version": "1.0.0",
   "description": "长时间工作后提醒你站起来活动一下。",
-  "author": "Working Kit",
+  "author": "VibeKits",
   "entry": "dist/module.js",
   "icon": "person-standing",
   "permissions": ["overlay", "schedule", "storage", "notification", "settings"],

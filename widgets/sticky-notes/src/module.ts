@@ -1,4 +1,4 @@
-import type { WidgetModuleMountContext, WidgetRuntime } from "@working-kit/widget-sdk";
+import type { WidgetModuleMountContext, WidgetRuntime } from "@vibekits/widget-sdk";
 
 const NOTES_KEY = "notes";
 const colors = ["sunbeam", "mint", "coral", "sky"] as const;
@@ -30,7 +30,7 @@ const initialNotes: NoteItem[] = [
 export function mount(context: WidgetModuleMountContext) {
   const { container, route, runtime, surface } = context;
   injectStyles();
-  container.className = "wk-notes-widget";
+  container.className = "vk-notes-widget";
 
   if (surface.id === "note") renderDesktopNote(container, runtime, route?.segments[0] ?? "floating-note");
   else renderBoard(container, runtime);
@@ -252,11 +252,11 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string,
 }
 
 function injectStyles() {
-  if (document.getElementById("wk-notes-widget-style")) return;
+  if (document.getElementById("vk-notes-widget-style")) return;
   const style = document.createElement("style");
-  style.id = "wk-notes-widget-style";
+  style.id = "vk-notes-widget-style";
   style.textContent = `
-    .wk-notes-widget { color: #20242b; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; height: 100%; width: 100%; }
+    .vk-notes-widget { color: #20242b; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; height: 100%; width: 100%; }
     .note-page { display: grid; gap: 16px; height: 100%; min-height: 0; }
     .note-toolbar { align-items: center; display: flex; justify-content: space-between; }
     .note-toolbar h2, .note-toolbar p { margin: 0; }

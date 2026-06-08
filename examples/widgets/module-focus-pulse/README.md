@@ -2,7 +2,7 @@
 
 This is an external widget package that uses the `module` surface renderer. It
 is a standalone pnpm/TypeScript project, the same shape an outside developer
-would use outside the Working Kit monorepo.
+would use outside the VibeKits monorepo.
 
 The package contributes:
 
@@ -20,14 +20,14 @@ pnpm build
 pnpm package:widget
 ```
 
-When this directory is copied outside the Working Kit repository, plain
+When this directory is copied outside the VibeKits repository, plain
 `pnpm install` is enough. The `--ignore-workspace` flag is only needed while
 the example lives under this repo's parent workspace.
 
 The package script emits:
 
 ```txt
-../../../dist/widgets/com.example.module-focus-pulse-1.0.0.wk-widget.zip
+../../../dist/widgets/com.example.module-focus-pulse-1.0.0.vibekits-widget.zip
 ```
 
 The UI source is `src/module.ts`. It compiles to `dist/module.js`, and the

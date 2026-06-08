@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { assertWidgetManifest, validateWidgetManifest } from "./index";
 
 const validManifest = {
-  id: "com.workingkit.test",
+  id: "com.vibekits.test",
   name: "Test Widget",
   version: "1.0.0",
   description: "A manifest used by unit tests.",
-  author: "Working Kit",
+  author: "VibeKits",
   entry: "index.html",
   icon: "icon.svg",
   permissions: ["storage", "overlay"],
@@ -24,7 +24,7 @@ const validManifest = {
 describe("widget manifest validation", () => {
   it("accepts a valid manifest", () => {
     expect(validateWidgetManifest(validManifest)).toEqual({ ok: true, errors: [] });
-    expect(assertWidgetManifest(validManifest).id).toBe("com.workingkit.test");
+    expect(assertWidgetManifest(validManifest).id).toBe("com.vibekits.test");
   });
 
   it("accepts generic UI contribution declarations", () => {

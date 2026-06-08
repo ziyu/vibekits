@@ -43,5 +43,5 @@ fn main() {
             windowing::start_drag_current_window
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Working Kit");
+        .expect("error while running VibeKits");
 }

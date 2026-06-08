@@ -1,4 +1,4 @@
-import type { WidgetModuleMountContext, WidgetRuntime } from "@working-kit/widget-sdk";
+import type { WidgetModuleMountContext, WidgetRuntime } from "@vibekits/widget-sdk";
 
 const DEFAULT_TARGET_MINUTES = 25;
 

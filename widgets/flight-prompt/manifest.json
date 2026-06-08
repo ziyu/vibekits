@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "com.workingkit.flight-prompt",
+  "id": "com.vibekits.flight-prompt",
   "name": "飞机提示",
   "version": "1.0.0",
   "description": "让一句轻松的提醒从屏幕中间飞过去。",
-  "author": "Working Kit",
+  "author": "VibeKits",
   "entry": "dist/module.js",
   "icon": "plane",
   "permissions": ["overlay", "schedule", "settings", "notification"],

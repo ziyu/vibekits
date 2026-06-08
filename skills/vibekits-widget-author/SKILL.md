@@ -1,14 +1,14 @@
 ---
-name: working-kit-widget-author
-description: Create, modify, validate, package, and debug Working Kit desktop widget packages. Use when authoring .wk-widget.zip packages, editing manifest.json, implementing module or iframe surfaces, adding dashboard/settings/tab/overlay/background/action contributions, or fixing widget package validation errors.
+name: vibekits-widget-author
+description: Create, modify, validate, package, and debug VibeKits desktop widget packages. Use when authoring .vibekits-widget.zip packages, editing manifest.json, implementing module or iframe surfaces, adding dashboard/settings/tab/overlay/background/action contributions, or fixing widget package validation errors.
 ---
 
-# Working Kit Widget Author
+# VibeKits Widget Author
 
 Work from this mental model:
 
 ```text
-widget package in, .wk-widget.zip out
+widget package in, .vibekits-widget.zip out
 ```
 
 ## Start
@@ -32,7 +32,7 @@ bun.lock/bun.lockb -> bun
 ## Create
 
 1. Choose `module` or `iframe`.
-2. Prefer `working-kit-widget init <dir> --renderer module|iframe` when the CLI is available.
+2. Prefer `vibekits-widget init <dir> --renderer module|iframe` when the CLI is available.
 3. Define surfaces, contributions, and permissions in `manifest.json`.
 4. Implement each declared entry file.
 5. Add or adjust package scripts only when useful for the package.
@@ -51,24 +51,24 @@ bun.lock/bun.lockb -> bun
 
 ## CLI
 
-Use `working-kit-widget` as the validation and packaging source of truth:
+Use `vibekits-widget` as the validation and packaging source of truth:
 
 ```text
-working-kit-widget validate . --json
-working-kit-widget package . --out dist/widgets --json
-working-kit-widget inspect <zip> --json
+vibekits-widget validate . --json
+vibekits-widget package . --out dist/widgets --json
+vibekits-widget inspect <zip> --json
 ```
 
 If the binary is missing, use or suggest the package-manager equivalent:
 
 ```text
-npm exec --package @working-kit/widget-tools -- working-kit-widget validate . --json
-pnpm dlx @working-kit/widget-tools validate . --json
-yarn dlx @working-kit/widget-tools validate . --json
-bunx @working-kit/widget-tools validate . --json
+npm exec --package @vibekits/widget-tools -- vibekits-widget validate . --json
+pnpm dlx @vibekits/widget-tools validate . --json
+yarn dlx @vibekits/widget-tools validate . --json
+bunx @vibekits/widget-tools validate . --json
 ```
 
-If a local `working-kit-widget` binary or local `@working-kit/widget-tools`
+If a local `vibekits-widget` binary or local `@vibekits/widget-tools`
 package path is provided, use that local tool instead of assuming the package is
 available from a registry.
 

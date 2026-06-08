@@ -1,4 +1,0 @@
-interface:
-  display_name: "Working Kit Widget Author"
-  short_description: "Create and package Working Kit widgets."
-  default_prompt: "Use $working-kit-widget-author to create or modify a Working Kit widget package and produce a validated .wk-widget.zip."

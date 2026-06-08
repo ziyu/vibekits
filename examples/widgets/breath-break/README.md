@@ -1,6 +1,6 @@
 # Breath Break Widget
 
-This is a self-contained external Working Kit widget package. It is meant to be
+This is a self-contained external VibeKits widget package. It is meant to be
 installed through the desktop app's "Import zip" flow.
 
 Package id: `com.example.breath-break`
@@ -31,5 +31,5 @@ From repository root:
 ```sh
 mkdir -p dist/widgets
 cd examples/widgets
-zip -r ../../dist/widgets/com.example.breath-break-1.0.0.wk-widget.zip breath-break
+zip -r ../../dist/widgets/com.example.breath-break-1.0.0.vibekits-widget.zip breath-break
 ```

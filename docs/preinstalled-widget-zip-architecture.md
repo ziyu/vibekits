@@ -1,9 +1,9 @@
 # Preinstalled Widget Zip Architecture
 
-This document defines the next architecture step: Working Kit should stop
+This document defines the next architecture step: VibeKits should stop
 treating "built-in widgets" as host-compiled UI modules. All widgets, including
 the ones that ship with the app, should be normal widget packages installed
-from `.wk-widget.zip` archives.
+from `.vibekits-widget.zip` archives.
 
 The app may still ship a default set of widgets. That default set is
 "preinstalled", not "built-in". A preinstalled widget is just a widget zip that
@@ -18,7 +18,7 @@ The desktop host must have one widget implementation path:
 widget package
   manifest.json
   dist/*
-  .wk-widget.zip
+  .vibekits-widget.zip
     |
     v
 installed widget registry
@@ -31,7 +31,7 @@ This applies to:
 
 - Widgets downloaded or imported by the user.
 - Widgets developed locally from a package folder.
-- Widgets that Working Kit ships by default.
+- Widgets that VibeKits ships by default.
 
 The host runtime should not know whether a widget originally came from the app
 bundle, a local folder, or a user-selected zip once it has an install record.
@@ -75,7 +75,7 @@ toolchain as long as it emits supported widget surfaces.
 The installable artifact:
 
 ```text
-com.workingkit.flight-prompt-1.0.0.wk-widget.zip
+com.vibekits.flight-prompt-1.0.0.vibekits-widget.zip
   manifest.json
   dist/
     surface.js
@@ -124,14 +124,14 @@ The app build has a preinstall catalog:
 {
   "widgets": [
     {
-      "id": "com.workingkit.flight-prompt",
+      "id": "com.vibekits.flight-prompt",
       "package": "../../widgets/flight-prompt",
-      "artifact": "../../dist/widgets/com.workingkit.flight-prompt-1.0.0.wk-widget.zip"
+      "artifact": "../../dist/widgets/com.vibekits.flight-prompt-1.0.0.vibekits-widget.zip"
     },
     {
-      "id": "com.workingkit.hydration",
+      "id": "com.vibekits.hydration",
       "package": "../../widgets/hydration",
-      "artifact": "../../dist/widgets/com.workingkit.hydration-1.0.0.wk-widget.zip"
+      "artifact": "../../dist/widgets/com.vibekits.hydration-1.0.0.vibekits-widget.zip"
     }
   ]
 }
@@ -207,7 +207,7 @@ Uninstall behavior is a product decision:
 
 ## Developer Workflow
 
-Every widget, including Working Kit maintained widgets, should support the same
+Every widget, including VibeKits maintained widgets, should support the same
 commands:
 
 ```sh
@@ -280,7 +280,7 @@ For each widget:
 2. Add `manifest.json` with all surfaces and contributions.
 3. Move package-owned domain types into that package.
 4. Build surfaces into `dist/`.
-5. Add `package:widget` script that writes a `.wk-widget.zip`.
+5. Add `package:widget` script that writes a `.vibekits-widget.zip`.
 6. Verify the zip installs through the existing installer.
 7. Add the zip to the preinstalled widget catalog.
 8. Remove direct desktop imports of that widget.
@@ -288,7 +288,7 @@ For each widget:
 After all four are migrated:
 
 1. Delete `widgets/builtin`.
-2. Remove `@working-kit/builtin-widgets` from `apps/desktop`.
+2. Remove `@vibekits/builtin-widgets` from `apps/desktop`.
 3. Remove the bundled React source adapter.
 4. Remove `react-module` from the normal runtime path.
 5. Keep only installed/preinstalled package resolution.
@@ -312,7 +312,7 @@ Forbidden:
   builtInWidgetRecords
   builtInWidgetModules
   resolveBundledWidgets
-  @working-kit/builtin-widgets
+  @vibekits/builtin-widgets
 
 Target:
   listInstalledWidgets()
@@ -339,11 +339,11 @@ Widget package files and widget data must be separate:
 ```text
 app data/
   plugins/
-    com.workingkit.flight-prompt/
+    com.vibekits.flight-prompt/
       manifest.json
       dist/
   widget-data/
-    com.workingkit.flight-prompt.json
+    com.vibekits.flight-prompt.json
 ```
 
 Replacing a preinstalled package on app update must not delete `widget-data`.
@@ -385,13 +385,13 @@ Recommended generated locations:
 
 ```text
 dist/widgets/
-  com.workingkit.flight-prompt-1.0.0.wk-widget.zip
-  com.workingkit.hydration-1.0.0.wk-widget.zip
+  com.vibekits.flight-prompt-1.0.0.vibekits-widget.zip
+  com.vibekits.hydration-1.0.0.vibekits-widget.zip
 
 apps/desktop/src-tauri/resources/widgets/
   widget-catalog.json
-  com.workingkit.flight-prompt-1.0.0.wk-widget.zip
-  com.workingkit.hydration-1.0.0.wk-widget.zip
+  com.vibekits.flight-prompt-1.0.0.vibekits-widget.zip
+  com.vibekits.hydration-1.0.0.vibekits-widget.zip
 ```
 
 `dist/widgets` is a local build output. The Tauri resource directory may either

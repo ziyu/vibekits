@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, PackageOpen } from "lucide-react";
-import type { WidgetContributionSlot } from "@working-kit/shared";
+import type { WidgetContributionSlot } from "@vibekits/shared";
 import {
   createWidgetOverlayRoute,
   parseWidgetOverlayRoute,
@@ -8,7 +8,7 @@ import {
   type WidgetOverlayInstance,
   type WidgetRoute,
   type WidgetRuntime
-} from "@working-kit/widget-sdk";
+} from "@vibekits/widget-sdk";
 import { showNativeOverlay, type WidgetEntryDocument } from "../lib/native";
 import {
   createPermissionedWidgetRuntime,

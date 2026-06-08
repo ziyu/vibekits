@@ -1,6 +1,6 @@
-# Working Kit Widget Tools
+# VibeKits Widget Tools
 
-CLI for creating, validating, packaging, and inspecting Working Kit widget
+CLI for creating, validating, packaging, and inspecting VibeKits widget
 packages.
 
 ## Usage
@@ -8,34 +8,34 @@ packages.
 Run without installing:
 
 ```sh
-npm exec --package @working-kit/widget-tools -- working-kit-widget init my-widget --renderer module
-npm exec --package @working-kit/widget-tools -- working-kit-widget validate my-widget
-npm exec --package @working-kit/widget-tools -- working-kit-widget package my-widget --out dist/widgets
-npm exec --package @working-kit/widget-tools -- working-kit-widget inspect dist/widgets/com.example.my-widget-1.0.0.wk-widget.zip
+npm exec --package @vibekits/widget-tools -- vibekits-widget init my-widget --renderer module
+npm exec --package @vibekits/widget-tools -- vibekits-widget validate my-widget
+npm exec --package @vibekits/widget-tools -- vibekits-widget package my-widget --out dist/widgets
+npm exec --package @vibekits/widget-tools -- vibekits-widget inspect dist/widgets/com.example.my-widget-1.0.0.vibekits-widget.zip
 ```
 
 With other package managers:
 
 ```sh
-pnpm dlx @working-kit/widget-tools validate .
-yarn dlx @working-kit/widget-tools package . --out dist/widgets
-bunx @working-kit/widget-tools inspect dist/widgets/example.wk-widget.zip
+pnpm dlx @vibekits/widget-tools validate .
+yarn dlx @vibekits/widget-tools package . --out dist/widgets
+bunx @vibekits/widget-tools inspect dist/widgets/example.vibekits-widget.zip
 ```
 
 Or install locally in a widget package:
 
 ```sh
-npm install -D @working-kit/widget-tools
-working-kit-widget validate .
+npm install -D @vibekits/widget-tools
+vibekits-widget validate .
 ```
 
 ## Commands
 
 ```text
-working-kit-widget init <dir> --renderer module|iframe
-working-kit-widget validate <package-or-manifest>
-working-kit-widget package <package-dir> --out <dir>
-working-kit-widget inspect <zip>
+vibekits-widget init <dir> --renderer module|iframe
+vibekits-widget validate <package-or-manifest>
+vibekits-widget package <package-dir> --out <dir>
+vibekits-widget inspect <zip>
 ```
 
 Add `--json` to print machine-readable output.

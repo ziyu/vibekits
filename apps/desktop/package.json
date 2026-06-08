@@ -1,5 +1,5 @@
 {
-  "name": "@working-kit/desktop",
+  "name": "@vibekits/desktop",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -17,8 +17,8 @@
     "@tauri-apps/plugin-autostart": "^2.0.0",
     "@tauri-apps/plugin-dialog": "^2.0.0",
     "@tauri-apps/plugin-notification": "^2.0.0",
-    "@working-kit/shared": "workspace:*",
-    "@working-kit/widget-sdk": "workspace:*",
+    "@vibekits/shared": "workspace:*",
+    "@vibekits/widget-sdk": "workspace:*",
     "lucide-react": "^0.560.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

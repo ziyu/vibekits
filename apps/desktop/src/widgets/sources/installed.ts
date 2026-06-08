@@ -1,4 +1,4 @@
-import type { WidgetInstallRecord, WidgetSurfaceManifest } from "@working-kit/shared";
+import type { WidgetInstallRecord, WidgetSurfaceManifest } from "@vibekits/shared";
 import { readNativeWidgetEntry } from "../../lib/native";
 import type { ResolvedWidget, ResolvedWidgetContribution, ResolvedWidgetSurface, WidgetRenderContext } from "../types";
 

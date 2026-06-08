@@ -293,7 +293,7 @@ fn read_widget_entry_from_app_dir(
 }
 
 pub(crate) fn authorize(app: &AppHandle, widget_id: &str, permission: &str) -> Result<(), String> {
-    if widget_id.starts_with("com.workingkit.") {
+    if widget_id.starts_with("com.vibekits.") {
         return Ok(());
     }
 
@@ -801,7 +801,7 @@ mod tests {
 
     #[test]
     fn install_external_zip_from_env_when_provided() {
-        let Ok(zip_path) = std::env::var("WORKING_KIT_INSTALL_ZIP_UNDER_TEST") else {
+        let Ok(zip_path) = std::env::var("VIBEKITS_INSTALL_ZIP_UNDER_TEST") else {
             return;
         };
         let zip_path = PathBuf::from(zip_path);
@@ -833,7 +833,7 @@ mod tests {
             name: "Native Test".into(),
             version: "1.0.0".into(),
             description: "Native installer test widget.".into(),
-            author: "Working Kit Tests".into(),
+            author: "VibeKits Tests".into(),
             entry: "module.js".into(),
             icon: "sparkles".into(),
             permissions: vec!["storage".into(), "overlay".into()],
@@ -852,7 +852,7 @@ mod tests {
     }
 
     fn test_package_root(name: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("working-kit-{name}-{}", now_millis()));
+        let root = std::env::temp_dir().join(format!("vibekits-{name}-{}", now_millis()));
         fs::create_dir_all(&root).unwrap();
         root
     }

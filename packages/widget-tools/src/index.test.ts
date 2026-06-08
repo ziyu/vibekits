@@ -74,6 +74,7 @@ describe("widget tools", () => {
     mkdirSync(resolve(widgetRoot, "dist"), { recursive: true });
     writeFileSync(join(widgetRoot, "manifest.json"), JSON.stringify(validManifest(), null, 2));
     writeFileSync(join(widgetRoot, "dist/module.js"), "export function mount() {}\n");
+    writeFileSync(join(widgetRoot, "dist/legacy.wk-widget.zip"), "old package\n");
 
     const first = packageWidget(widgetRoot, { outDir });
     expect(existsSync(first.outputPath)).toBe(true);
@@ -82,12 +83,13 @@ describe("widget tools", () => {
     const inspected = inspectWidgetZip(second.outputPath);
 
     expect(inspected.ok).toBe(true);
+    expect(inspected.files.some((file) => file.endsWith(".vibekits-widget.zip"))).toBe(false);
     expect(inspected.files.some((file) => file.endsWith(".wk-widget.zip"))).toBe(false);
   });
 });
 
 function tempDir() {
-  const root = mkdtempSync(join(tmpdir(), "working-kit-widget-tools-"));
+  const root = mkdtempSync(join(tmpdir(), "vibekits-widget-tools-"));
   tempRoots.push(root);
   return root;
 }
@@ -99,7 +101,7 @@ function validManifest(overrides: Record<string, unknown> = {}) {
     name: "Sample",
     version: "1.0.0",
     description: "Sample widget.",
-    author: "Working Kit Tests",
+    author: "VibeKits Tests",
     entry: "dist/module.js",
     icon: "sparkles",
     permissions: ["storage", "overlay"],

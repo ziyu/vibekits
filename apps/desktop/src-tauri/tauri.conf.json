@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Working Kit",
+  "productName": "VibeKits",
   "version": "0.1.0",
-  "identifier": "com.workingkit.widgets",
+  "identifier": "com.vibekits.widgets",
   "build": {
     "beforeDevCommand": "pnpm build:preinstalled && pnpm dev:web",
     "devUrl": "http://127.0.0.1:1420",
@@ -13,7 +13,7 @@
     "macOSPrivateApi": true,
     "windows": [
       {
-        "title": "Working Kit",
+        "title": "VibeKits",
         "label": "main",
         "width": 1180,
         "height": 760,

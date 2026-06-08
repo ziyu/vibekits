@@ -1,4 +1,4 @@
-export type { OverlayRoute } from "@working-kit/widget-sdk";
+export type { OverlayRoute } from "@vibekits/widget-sdk";
 
 export type TabId = string;
 

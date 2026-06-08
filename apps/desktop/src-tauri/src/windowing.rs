@@ -37,7 +37,7 @@ pub(crate) async fn create_overlay_window(
     let route = route.trim_start_matches('/');
     let url = WebviewUrl::App(format!("index.html#/{}", route).into());
     let window = WebviewWindowBuilder::new(&app, label.clone(), url)
-        .title(format!("Working Kit - {}", widget_id))
+        .title(format!("VibeKits - {}", widget_id))
         .inner_size(width, height)
         .position(x, y)
         .decorations(decorations.unwrap_or(false))

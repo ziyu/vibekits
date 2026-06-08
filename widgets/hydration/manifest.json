@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "com.workingkit.hydration",
+  "id": "com.vibekits.hydration",
   "name": "喝水提醒",
   "version": "1.0.0",
   "description": "在左下角轻轻提醒你喝一口水。",
-  "author": "Working Kit",
+  "author": "VibeKits",
   "entry": "dist/module.js",
   "icon": "droplets",
   "permissions": ["overlay", "schedule", "storage", "notification", "settings"],

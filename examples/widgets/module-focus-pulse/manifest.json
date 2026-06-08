@@ -4,7 +4,7 @@
   "name": "Module Focus Pulse",
   "version": "1.0.0",
   "description": "A zip-installed ES module widget that contributes a dashboard card, tab, settings, action, and overlay.",
-  "author": "Working Kit Example Studio",
+  "author": "VibeKits Example Studio",
   "entry": "dist/module.js",
   "icon": "sparkles",
   "permissions": ["storage", "settings", "overlay", "notification"],

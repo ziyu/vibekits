@@ -7,7 +7,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packageName = "module-focus-pulse";
 const packageRoot = resolve(root, ".widget-package", packageName);
 const outputDir = resolve(root, "../../../dist/widgets");
-const outputFile = "com.example.module-focus-pulse-1.0.0.wk-widget.zip";
+const outputFile = "com.example.module-focus-pulse-1.0.0.vibekits-widget.zip";
 
 if (!existsSync(resolve(root, "dist/module.js"))) {
   throw new Error("Run pnpm build before packaging the widget.");

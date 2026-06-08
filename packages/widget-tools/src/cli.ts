@@ -84,13 +84,13 @@ function optionValue(args: string[], name: string) {
 
 function helpText() {
   return [
-    "Working Kit widget tools",
+    "VibeKits widget tools",
     "",
     "Commands:",
-    "  working-kit-widget validate <package-or-manifest>",
-    "  working-kit-widget inspect <zip>",
-    "  working-kit-widget package <package-dir> --out <dir>",
-    "  working-kit-widget init <dir> --renderer module|iframe",
+    "  vibekits-widget validate <package-or-manifest>",
+    "  vibekits-widget inspect <zip>",
+    "  vibekits-widget package <package-dir> --out <dir>",
+    "  vibekits-widget init <dir> --renderer module|iframe",
     "",
     "Options:",
     "  --json    Print machine-readable JSON"

@@ -6,7 +6,7 @@ import {
   type WidgetOverlayOpenOptions,
   type WidgetRuntime,
   type WidgetStorageArea
-} from "@working-kit/widget-sdk";
+} from "@vibekits/widget-sdk";
 import { closeCurrentWindow, startDesktopWindowDrag } from "../overlays/windowControls";
 import { showNativeOverlay, notify } from "../lib/native";
 
@@ -139,7 +139,7 @@ function getEventTarget(widgetId: string): EventTarget {
 }
 
 function storageKey(widgetId: string, area: "settings" | "storage", key: string) {
-  return `working-kit.widget.${widgetId}.${area}.${key}`;
+  return `vibekits.widget.${widgetId}.${area}.${key}`;
 }
 
 function toSearchParams(params: WidgetOverlayOpenOptions["params"]): URLSearchParams {

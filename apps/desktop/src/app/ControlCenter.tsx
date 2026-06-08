@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BellRing, PackagePlus, Settings, Sparkles, X } from "lucide-react";
-import type { WidgetInstallRecord } from "@working-kit/shared";
-import type { WidgetHostInfo, WidgetOverlayInstance } from "@working-kit/widget-sdk";
+import type { WidgetInstallRecord } from "@vibekits/shared";
+import type { WidgetHostInfo, WidgetOverlayInstance } from "@vibekits/widget-sdk";
 import { NavButton } from "../components/NavButton";
 import { defaultSettings, STORAGE_KEYS } from "../constants";
 import { Dashboard } from "../features/dashboard/Dashboard";
@@ -175,7 +175,7 @@ export function ControlCenter() {
             <Sparkles size={18} />
           </div>
           <div>
-            <strong>Working Kit</strong>
+            <strong>VibeKits</strong>
             <span>桌面小挂件平台</span>
           </div>
         </div>

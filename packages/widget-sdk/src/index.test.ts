@@ -11,7 +11,7 @@ describe("widget sdk", () => {
   it("wraps restricted bridge calls with widget identity", async () => {
     const invoke = vi.fn().mockResolvedValue("saved");
     const client = createWidgetClient({
-      widgetId: "com.workingkit.test",
+      widgetId: "com.vibekits.test",
       bridge: { invoke }
     });
 
@@ -19,7 +19,7 @@ describe("widget sdk", () => {
 
     expect(invoke).toHaveBeenCalledWith(
       expect.objectContaining({
-        widgetId: "com.workingkit.test",
+        widgetId: "com.vibekits.test",
         capability: "storage",
         method: "set",
         payload: { key: "note", value: "Ship it" }
@@ -31,11 +31,11 @@ describe("widget sdk", () => {
     expect(() =>
       defineWidgetModule({
         manifest: {
-          id: "com.workingkit.good",
+          id: "com.vibekits.good",
           name: "Good",
           version: "1.0.0",
           description: "Good widget",
-          author: "Working Kit",
+          author: "VibeKits",
           entry: "index.html",
           icon: "icon",
           permissions: ["storage"],
@@ -51,11 +51,11 @@ describe("widget sdk", () => {
         },
         record: {
           manifest: {
-            id: "com.workingkit.bad",
+            id: "com.vibekits.bad",
             name: "Good",
             version: "1.0.0",
             description: "Good widget",
-            author: "Working Kit",
+            author: "VibeKits",
             entry: "index.html",
             icon: "icon",
             permissions: ["storage"],
@@ -79,7 +79,7 @@ describe("widget sdk", () => {
   });
 
   it("creates and parses namespaced widget overlay routes", () => {
-    const route = createWidgetOverlayRoute("com.workingkit.note", "card", "note 1");
+    const route = createWidgetOverlayRoute("com.vibekits.note", "card", "note 1");
     const url = new URL(`wk://local/#${route}?mode=compact`);
     const [path = "", query = ""] = url.hash.replace(/^#\/?/, "").split("?");
     const parsed = {
@@ -88,14 +88,14 @@ describe("widget sdk", () => {
       params: new URLSearchParams(query)
     };
 
-    expect(route).toBe("/overlay/widget/com.workingkit.note/card/note%201");
+    expect(route).toBe("/overlay/widget/com.vibekits.note/card/note%201");
     expect(parseWidgetOverlayRoute(parsed)).toEqual({
-      widgetId: "com.workingkit.note",
+      widgetId: "com.vibekits.note",
       surface: "card",
       segments: ["note 1"],
       params: parsed.params
     });
-    expect(getWidgetOverlaySegments(parsed, "com.workingkit.note", "card")).toEqual(["note 1"]);
+    expect(getWidgetOverlaySegments(parsed, "com.vibekits.note", "card")).toEqual(["note 1"]);
     expect(parsed.params.get("mode")).toBe("compact");
   });
 });

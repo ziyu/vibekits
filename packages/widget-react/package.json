@@ -1,5 +1,5 @@
 {
-  "name": "@working-kit/widget-react",
+  "name": "@vibekits/widget-react",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "test": "vitest run --exclude=dist/** --passWithNoTests"
   },
   "dependencies": {
-    "@working-kit/widget-sdk": "workspace:*"
+    "@vibekits/widget-sdk": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.2.0"

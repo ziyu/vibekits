@@ -1,5 +1,5 @@
 {
-  "name": "@working-kit/widget-standup",
+  "name": "@vibekits/widget-standup",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "test": "vitest run --exclude=dist/** --passWithNoTests"
   },
   "devDependencies": {
-    "@working-kit/widget-sdk": "workspace:*",
+    "@vibekits/widget-sdk": "workspace:*",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"
   }

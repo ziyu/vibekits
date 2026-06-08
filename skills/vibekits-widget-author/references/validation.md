@@ -5,9 +5,9 @@ Run validation after every create or modify task.
 ## Required Loop
 
 ```text
-working-kit-widget validate . --json
-working-kit-widget package . --out dist/widgets --json
-working-kit-widget inspect <zip> --json
+vibekits-widget validate . --json
+vibekits-widget package . --out dist/widgets --json
+vibekits-widget inspect <zip> --json
 ```
 
 If the package has a build script, run it before packaging:
@@ -27,17 +27,17 @@ yarn.lock         -> yarn
 bun.lock/bun.lockb -> bun
 ```
 
-If `working-kit-widget` is not installed:
+If `vibekits-widget` is not installed:
 
 ```text
-npm exec --package @working-kit/widget-tools -- working-kit-widget validate . --json
-pnpm dlx @working-kit/widget-tools validate . --json
-yarn dlx @working-kit/widget-tools validate . --json
-bunx @working-kit/widget-tools validate . --json
+npm exec --package @vibekits/widget-tools -- vibekits-widget validate . --json
+pnpm dlx @vibekits/widget-tools validate . --json
+yarn dlx @vibekits/widget-tools validate . --json
+bunx @vibekits/widget-tools validate . --json
 ```
 
-If package registry access is unavailable but a local `working-kit-widget`
-binary or local `@working-kit/widget-tools` package path is provided, use the
+If package registry access is unavailable but a local `vibekits-widget`
+binary or local `@vibekits/widget-tools` package path is provided, use the
 local tool. Keep the same command shape:
 
 ```text
@@ -66,7 +66,7 @@ local tool. Keep the same command shape:
 
 `zip contains node_modules`
 
-: Repackage with `working-kit-widget package`; do not include dependency folders.
+: Repackage with `vibekits-widget package`; do not include dependency folders.
 
 ## Final Report
 

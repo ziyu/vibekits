@@ -1,8 +1,8 @@
 {
-  "name": "@working-kit/shared",
+  "name": "@vibekits/shared",
   "version": "0.1.0",
   "private": false,
-  "description": "Shared manifest schema, types, and validation helpers for Working Kit widgets.",
+  "description": "Shared manifest schema, types, and validation helpers for VibeKits widgets.",
   "type": "module",
   "sideEffects": false,
   "exports": {

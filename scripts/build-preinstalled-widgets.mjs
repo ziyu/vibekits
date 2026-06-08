@@ -18,7 +18,7 @@ for (const entry of sourceCatalog.widgets) {
   run("corepack", ["pnpm", "--dir", widgetDir, "package:widget"]);
 
   const manifest = JSON.parse(readFileSync(resolve(widgetDir, "manifest.json"), "utf8"));
-  const fileName = `${manifest.id}-${manifest.version}.wk-widget.zip`;
+  const fileName = `${manifest.id}-${manifest.version}.vibekits-widget.zip`;
   const artifactPath = resolve(repoRoot, "dist/widgets", fileName);
   const targetPath = resolve(outputDir, fileName);
   const sha256 = sha256File(artifactPath);

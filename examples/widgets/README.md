@@ -1,13 +1,13 @@
 # External Widget Examples
 
 External widgets are ordinary local package folders. They do not live in the
-Working Kit monorepo at runtime and must not depend on private app components.
+VibeKits monorepo at runtime and must not depend on private app components.
 
 The desktop app imports either:
 
 - a folder that contains `manifest.json` at its root
-- a `.wk-widget.zip` that contains `manifest.json` at its root
-- a `.wk-widget.zip` with one top-level folder whose root contains `manifest.json`
+- a `.vibekits-widget.zip` that contains `manifest.json` at its root
+- a `.vibekits-widget.zip` with one top-level folder whose root contains `manifest.json`
 
 The current installer validates the manifest, copies the full package into the
 app data directory, stores an install record, and lets the user enable, disable,
@@ -35,8 +35,8 @@ Every external widget package should include:
 Example package command from this repository root:
 
 ```sh
-pnpm --filter @working-kit/widget-tools build
+pnpm --filter @vibekits/widget-tools build
 node packages/widget-tools/dist/cli.js validate examples/widgets/module-focus-pulse
 node packages/widget-tools/dist/cli.js package examples/widgets/module-focus-pulse --out dist/widgets
-node packages/widget-tools/dist/cli.js inspect dist/widgets/com.example.module-focus-pulse-1.0.0.wk-widget.zip
+node packages/widget-tools/dist/cli.js inspect dist/widgets/com.example.module-focus-pulse-1.0.0.vibekits-widget.zip
 ```

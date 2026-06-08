@@ -1,6 +1,6 @@
-# Working Kit Iframe Widget Starter
+# VibeKits Iframe Widget Starter
 
-This is a package-manager-agnostic starter for a Working Kit iframe widget.
+This is a package-manager-agnostic starter for a VibeKits iframe widget.
 
 Use your package manager to install dependencies, then run:
 
@@ -10,4 +10,4 @@ Use your package manager to install dependencies, then run:
 <pm> run package:widget
 ```
 
-The resulting `.wk-widget.zip` can be installed into Working Kit.
+The resulting `.vibekits-widget.zip` can be installed into VibeKits.

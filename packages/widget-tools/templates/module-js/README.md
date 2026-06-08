@@ -1,6 +1,6 @@
-# Working Kit Module Widget Starter
+# VibeKits Module Widget Starter
 
-This is a package-manager-agnostic starter for a Working Kit module widget.
+This is a package-manager-agnostic starter for a VibeKits module widget.
 
 Use your package manager to install dependencies, then run:
 
@@ -10,4 +10,4 @@ Use your package manager to install dependencies, then run:
 <pm> run package:widget
 ```
 
-The resulting `.wk-widget.zip` can be installed into Working Kit.
+The resulting `.vibekits-widget.zip` can be installed into VibeKits.

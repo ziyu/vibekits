@@ -1,6 +1,6 @@
 # External Widget DevKit Plan
 
-This document plans the work required before Working Kit can be comfortably
+This document plans the work required before VibeKits can be comfortably
 used by external widget developers.
 
 The current platform can install and run external widget packages, but the
@@ -9,9 +9,9 @@ turn the runtime contract into a stable, documented, tool-supported workflow.
 
 ## Current Readiness
 
-Working Kit already has important runtime foundations:
+VibeKits already has important runtime foundations:
 
-- Folder and `.wk-widget.zip` installation.
+- Folder and `.vibekits-widget.zip` installation.
 - Manifest-driven surfaces and contributions.
 - `module` and `iframe` renderers.
 - Widget-scoped runtime capabilities:
@@ -38,9 +38,9 @@ The external DevKit should let a developer:
 3. Implement `module` or `iframe` surfaces.
 4. Validate `manifest.json` without launching the app.
 5. Build runtime assets into `dist/`.
-6. Package a `.wk-widget.zip` deterministically.
+6. Package a `.vibekits-widget.zip` deterministically.
 7. Inspect zip contents and declared contributions.
-8. Install the zip or folder into Working Kit for testing.
+8. Install the zip or folder into VibeKits for testing.
 9. Debug common permission, manifest, and surface-loading failures.
 
 The DevKit should also give AI agents stable commands and references so they do
@@ -50,10 +50,10 @@ not invent project-specific shortcuts.
 
 The external DevKit must not:
 
-- Modify the Working Kit host app.
+- Modify the VibeKits host app.
 - Modify `preinstalled-widgets.json`.
 - Modify app-bundled resource zips.
-- Assume a widget package lives in the Working Kit monorepo.
+- Assume a widget package lives in the VibeKits monorepo.
 - Require pnpm, npm, yarn, bun, TypeScript, React, or Vite.
 - Require external developers to use official maintained widget package layout.
 
@@ -145,16 +145,16 @@ packages/widget-tools
 Recommended command:
 
 ```text
-working-kit-widget
+vibekits-widget
 ```
 
 Initial commands:
 
 ```text
-working-kit-widget validate <package-or-manifest>
-working-kit-widget package <package-dir> --out <dir>
-working-kit-widget inspect <zip>
-working-kit-widget init <dir> --renderer module|iframe
+vibekits-widget validate <package-or-manifest>
+vibekits-widget package <package-dir> --out <dir>
+vibekits-widget inspect <zip>
+vibekits-widget init <dir> --renderer module|iframe
 ```
 
 The CLI should be package-manager agnostic. It should not run install/build by
@@ -183,7 +183,7 @@ Checks:
 Creates:
 
 ```text
-<manifest.id>-<manifest.version>.wk-widget.zip
+<manifest.id>-<manifest.version>.vibekits-widget.zip
 ```
 
 Rules:
@@ -225,7 +225,7 @@ should remain toolchain-light.
 
 ### 5. Starter Templates
 
-Add examples that do not depend on the Working Kit monorepo:
+Add examples that do not depend on the VibeKits monorepo:
 
 ```text
 examples/external-widgets/
@@ -249,7 +249,7 @@ specific starter intentionally demonstrates one package manager.
 
 ### 6. SDK Publishing Plan
 
-`@working-kit/widget-sdk` needs a public-consumable path.
+`@vibekits/widget-sdk` needs a public-consumable path.
 
 Options:
 
@@ -260,7 +260,7 @@ Options:
 Recommended path:
 
 - Keep runtime protocol small.
-- Publish `@working-kit/widget-sdk` once API v1 is stable.
+- Publish `@vibekits/widget-sdk` once API v1 is stable.
 - For early previews, templates can include local ambient types so developers
   are not blocked by package publishing.
 
@@ -297,10 +297,10 @@ If no lockfile exists, tools and docs should not assume one.
 The CLI should be runnable through multiple package managers when published:
 
 ```text
-npx working-kit-widget validate .
-pnpm dlx working-kit-widget validate .
-yarn dlx working-kit-widget validate .
-bunx working-kit-widget validate .
+npx vibekits-widget validate .
+pnpm dlx vibekits-widget validate .
+yarn dlx vibekits-widget validate .
+bunx vibekits-widget validate .
 ```
 
 Internally, validation and packaging should be plain Node scripts with minimal
@@ -308,14 +308,14 @@ dependencies.
 
 ## Relationship To The Skill
 
-The future `working-kit-widget-author` skill should be a thin procedural layer
+The future `vibekits-widget-author` skill should be a thin procedural layer
 over this DevKit.
 
 The skill should:
 
 - Read the external widget docs.
-- Use `working-kit-widget validate`.
-- Use `working-kit-widget package`.
+- Use `vibekits-widget validate`.
+- Use `vibekits-widget package`.
 - Respect the package's existing package manager.
 - Create or edit only the widget package.
 
@@ -355,7 +355,7 @@ catalogs, or rely on this repository's maintained widget packages.
 
 ### Phase 5: Skill
 
-- Create `working-kit-widget-author` skill.
+- Create `vibekits-widget-author` skill.
 - Keep `SKILL.md` concise.
 - Reference DevKit docs and CLI commands.
 - Include only templates or scripts that are useful outside this repository.
@@ -368,12 +368,12 @@ The DevKit is ready for external technical preview when:
 - A widget zip can be validated outside the app.
 - A widget zip can be inspected outside the app.
 - Starter templates work outside this repository.
-- Docs do not assume pnpm or the Working Kit monorepo.
+- Docs do not assume pnpm or the VibeKits monorepo.
 - The skill can create or modify a widget by following public docs and tools.
 
 The DevKit is ready for broader external use when:
 
-- `@working-kit/widget-sdk` or equivalent type support is publicly consumable.
+- `@vibekits/widget-sdk` or equivalent type support is publicly consumable.
 - The CLI is published or otherwise easy to run.
 - The app has a clear reload/debug loop for folder-installed widgets.
 - Manifest/runtime v1 compatibility policy is documented.

@@ -2,22 +2,22 @@
 
 Status: historical runtime refactor note. The current implementation no longer
 uses host-compiled built-in React widget modules. Maintained widgets are
-packaged as `.wk-widget.zip` files and preinstalled from app resources. Use
+packaged as `.vibekits-widget.zip` files and preinstalled from app resources. Use
 [Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md)
 as the current source of truth for widget sources and app packaging.
 
-This document defines the next architecture step for Working Kit: built-in widgets and external widgets must use the same registry, contribution descriptors, runtime capabilities, bridge, and slot renderer.
+This document defines the next architecture step for VibeKits: built-in widgets and external widgets must use the same registry, contribution descriptors, runtime capabilities, bridge, and slot renderer.
 
 The goal is not merely that external widgets can be installed. The goal is that an installed widget can contribute UI and behavior with the same power model as a bundled widget, without creating a second lower-quality implementation path.
 
-The next packaging step is defined in [Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md): the long-term target is to remove host-compiled built-in widget UI entirely and ship maintained widgets as preinstalled `.wk-widget.zip` packages.
+The next packaging step is defined in [Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md): the long-term target is to remove host-compiled built-in widget UI entirely and ship maintained widgets as preinstalled `.vibekits-widget.zip` packages.
 
 ## Design Goal
 
-Working Kit has two widget sources:
+VibeKits has two widget sources:
 
 - **Bundled source**: widgets shipped with the app, currently under `widgets/*`.
-- **Installed source**: widgets imported by the user from a folder or `.wk-widget.zip`.
+- **Installed source**: widgets imported by the user from a folder or `.vibekits-widget.zip`.
 
 These sources may differ in how files are discovered, loaded, cached, signed, or updated. They must not differ in how the host understands widget capabilities.
 
@@ -250,7 +250,7 @@ Initial renderers:
 
 Important: renderer type is not the same as widget source. A bundled widget can render through iframe if we ship it as static assets. An installed widget can render through a JS module if we later support signed compiled modules. The host slot pipeline must not branch on source.
 
-Working Kit supports two development modes for both bundled and installed widget records:
+VibeKits supports two development modes for both bundled and installed widget records:
 
 - `iframe`: package ships HTML/CSS/JS surfaces and talks to the host through `window.__WIDGET_HOST__`.
 - `react-module`: package is linked into the app build and contributes React components directly.

@@ -1,6 +1,6 @@
-# Working Kit Architecture
+# VibeKits Architecture
 
-Working Kit is a desktop widget platform built as a small monorepo. The repo should stay easy to navigate while keeping hard boundaries between the desktop shell, widget SDK contracts, maintained widget packages, and example third-party widgets.
+VibeKits is a desktop widget platform built as a small monorepo. The repo should stay easy to navigate while keeping hard boundaries between the desktop shell, widget SDK contracts, maintained widget packages, and example third-party widgets.
 
 ## Workspace Layout
 
@@ -28,7 +28,7 @@ packages/widget-sdk  Runtime capabilities and non-React protocol types used by w
 widgets/flight-prompt
 widgets/hydration
 widgets/standup
-widgets/sticky-notes Maintained widget packages that build .wk-widget.zip artifacts
+widgets/sticky-notes Maintained widget packages that build .vibekits-widget.zip artifacts
 examples/widgets     Importable example widget packages
 preinstalled-widgets.json App-bundled widget zip catalog source
 scripts              Widget packaging and preinstall build scripts
@@ -39,7 +39,7 @@ docs                 Architecture and refactor notes
 
 The desktop app has two UI surfaces:
 
-- Control center: the main `Working Kit` window for managing widgets, notes, settings, and reminders.
+- Control center: the main `VibeKits` window for managing widgets, notes, settings, and reminders.
 - Desktop overlays: separate Tauri windows opened on routes under `#/overlay/...`.
 
 Overlay windows must be transparent, borderless, always-on-top, skipped from the taskbar, and independently closable. Flyover overlays are click-through and auto-close after the animation. Reminder and note overlays accept pointer input. Sticky note overlays can be dragged by a dedicated handle and closed through a native command.
@@ -57,13 +57,13 @@ The host renders widget UI through contribution points instead of importing conc
 - Browser-preview overlay instances.
 - Desktop overlay route renderers for `#/overlay/...` windows.
 
-The runtime contract lives in `packages/widget-sdk`, and the host registry lives in `apps/desktop/src/widgets/registry.tsx`. Maintained widget UI lives in independent package projects under `widgets/<widget-name>`; those packages build `.wk-widget.zip` artifacts and install through the same runtime path as third-party widgets. `ControlCenter.tsx` and `App.tsx` should only call registry helpers such as `resolveWidgets`, `renderSlot`, `getWidgetTabs`, and `renderWidgetOverlayRoute`.
+The runtime contract lives in `packages/widget-sdk`, and the host registry lives in `apps/desktop/src/widgets/registry.tsx`. Maintained widget UI lives in independent package projects under `widgets/<widget-name>`; those packages build `.vibekits-widget.zip` artifacts and install through the same runtime path as third-party widgets. `ControlCenter.tsx` and `App.tsx` should only call registry helpers such as `resolveWidgets`, `renderSlot`, `getWidgetTabs`, and `renderWidgetOverlayRoute`.
 
 Widget UI is registered through manifest contributions and module surfaces:
 
 - `manifest.json`: widget identity, permissions, surfaces, and contributions.
 - `dist/module.js`: exports `mount(context)` for `module` surfaces.
-- `.wk-widget.zip`: installable package artifact.
+- `.vibekits-widget.zip`: installable package artifact.
 
 This separation makes maintained widgets and external widgets use the same loading path: the host validates and owns records, while each widget package declares contribution descriptors keyed by its manifest ID. A maintained widget is organized like an external package:
 

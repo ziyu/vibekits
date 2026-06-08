@@ -1,5 +1,5 @@
-import type { WidgetCallEnvelope, WidgetInstallRecord, WidgetPermission } from "@working-kit/shared";
-import type { WidgetRuntime } from "@working-kit/widget-sdk";
+import type { WidgetCallEnvelope, WidgetInstallRecord, WidgetPermission } from "@vibekits/shared";
+import type { WidgetRuntime } from "@vibekits/widget-sdk";
 import type { WidgetEntryDocument } from "../lib/native";
 
 export interface WidgetBridgeRequest {
@@ -197,7 +197,7 @@ async function handleNotificationCall(runtime: WidgetRuntime, method: string, pa
   if (method !== "send") throw new Error(`unsupported notification method: ${method}`);
   await runtime.notification.send({
     body: typeof payload.body === "string" ? payload.body : "",
-    title: typeof payload.title === "string" ? payload.title : "Working Kit"
+    title: typeof payload.title === "string" ? payload.title : "VibeKits"
   });
   return null;
 }

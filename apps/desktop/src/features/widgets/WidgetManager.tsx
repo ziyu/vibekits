@@ -1,5 +1,5 @@
 import { ExternalLink, Pause, Play, RefreshCw, Trash2, Upload } from "lucide-react";
-import type { WidgetInstallRecord } from "@working-kit/shared";
+import type { WidgetInstallRecord } from "@vibekits/shared";
 import { iconForWidget } from "../../lib/widgetIcons";
 import { getWidgetContributions, type ResolvedWidget, type ResolvedWidgetContribution } from "../../widgets/registry";
 

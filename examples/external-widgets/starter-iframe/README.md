@@ -1,6 +1,6 @@
 # Starter Iframe
 
-Standalone Working Kit iframe widget starter.
+Standalone VibeKits iframe widget starter.
 
 ```text
 <pm> install

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "com.workingkit.sticky-notes",
+  "id": "com.vibekits.sticky-notes",
   "name": "桌面便签",
   "version": "1.0.0",
   "description": "快速写下待办、灵感和工作碎片。",
-  "author": "Working Kit",
+  "author": "VibeKits",
   "entry": "dist/module.js",
   "icon": "sticky-note",
   "permissions": ["overlay", "storage", "settings"],

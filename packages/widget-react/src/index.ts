@@ -6,7 +6,7 @@ import {
   type WidgetModule,
   type WidgetRoute,
   type WidgetRuntime
-} from "@working-kit/widget-sdk";
+} from "@vibekits/widget-sdk";
 
 export type ReactWidgetSlot =
   | "background"

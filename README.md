@@ -1,6 +1,6 @@
-# Working Kit
+# VibeKits
 
-Working Kit is a cross-platform desktop widget platform for office workers. The MVP uses a lightweight monorepo with Tauri, React, TypeScript, and Rust.
+VibeKits is a cross-platform desktop widget platform for office workers. The MVP uses a lightweight monorepo with Tauri, React, TypeScript, and Rust.
 
 ## Workspace
 

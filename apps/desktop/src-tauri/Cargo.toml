@@ -1,8 +1,8 @@
 [package]
-name = "working-kit-desktop"
+name = "vibekits-desktop"
 version = "0.1.0"
-description = "Working Kit desktop widget platform"
-authors = ["Working Kit"]
+description = "VibeKits desktop widget platform"
+authors = ["VibeKits"]
 edition = "2021"
 
 [build-dependencies]

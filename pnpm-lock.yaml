@@ -32,10 +32,10 @@ importers:
       '@tauri-apps/plugin-notification':
         specifier: ^2.0.0
         version: 2.3.3
-      '@working-kit/shared':
+      '@vibekits/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@working-kit/widget-sdk':
+      '@vibekits/widget-sdk':
         specifier: workspace:*
         version: link:../../packages/widget-sdk
       lucide-react:
@@ -81,7 +81,7 @@ importers:
 
   packages/widget-react:
     dependencies:
-      '@working-kit/widget-sdk':
+      '@vibekits/widget-sdk':
         specifier: workspace:*
         version: link:../widget-sdk
       react:
@@ -100,7 +100,7 @@ importers:
 
   packages/widget-sdk:
     dependencies:
-      '@working-kit/shared':
+      '@vibekits/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -113,7 +113,7 @@ importers:
 
   packages/widget-tools:
     dependencies:
-      '@working-kit/shared':
+      '@vibekits/shared':
         specifier: workspace:^
         version: link:../shared
     devDependencies:
@@ -126,7 +126,7 @@ importers:
 
   widgets/flight-prompt:
     devDependencies:
-      '@working-kit/widget-sdk':
+      '@vibekits/widget-sdk':
         specifier: workspace:*
         version: link:../../packages/widget-sdk
       typescript:
@@ -138,7 +138,7 @@ importers:
 
   widgets/hydration:
     devDependencies:
-      '@working-kit/widget-sdk':
+      '@vibekits/widget-sdk':
         specifier: workspace:*
         version: link:../../packages/widget-sdk
       typescript:
@@ -150,7 +150,7 @@ importers:
 
   widgets/standup:
     devDependencies:
-      '@working-kit/widget-sdk':
+      '@vibekits/widget-sdk':
         specifier: workspace:*
         version: link:../../packages/widget-sdk
       typescript:
@@ -162,7 +162,7 @@ importers:
 
   widgets/sticky-notes:
     devDependencies:
-      '@working-kit/widget-sdk':
+      '@vibekits/widget-sdk':
         specifier: workspace:*
         version: link:../../packages/widget-sdk
       typescript:

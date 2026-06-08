@@ -22,7 +22,7 @@ From this repository, the same flow can be verified with:
 ```text
 pnpm widget validate examples/external-widgets/starter-module-js
 pnpm widget package examples/external-widgets/starter-module-js --out dist/widgets
-pnpm widget inspect dist/widgets/com.example.starter-module-js-1.0.0.wk-widget.zip
+pnpm widget inspect dist/widgets/com.example.starter-module-js-1.0.0.vibekits-widget.zip
 ```
 
 See [External Widget Development](../../docs/external-widget-development.md)

@@ -4,7 +4,7 @@
   "name": "Breath Break",
   "version": "1.0.0",
   "description": "A third-party micro break widget that guides a short breathing reset.",
-  "author": "Working Kit Example Studio",
+  "author": "VibeKits Example Studio",
   "entry": "index.html",
   "icon": "wind",
   "permissions": ["storage", "settings", "schedule", "notification", "overlay"],

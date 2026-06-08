@@ -1,19 +1,19 @@
 {
   "widgets": [
     {
-      "id": "com.workingkit.flight-prompt",
+      "id": "com.vibekits.flight-prompt",
       "package": "widgets/flight-prompt"
     },
     {
-      "id": "com.workingkit.hydration",
+      "id": "com.vibekits.hydration",
       "package": "widgets/hydration"
     },
     {
-      "id": "com.workingkit.standup",
+      "id": "com.vibekits.standup",
       "package": "widgets/standup"
     },
     {
-      "id": "com.workingkit.sticky-notes",
+      "id": "com.vibekits.sticky-notes",
       "package": "widgets/sticky-notes"
     }
   ]

@@ -5,7 +5,7 @@ import type {
   WidgetManifest,
   WidgetPermission,
   WidgetSurfaceManifest
-} from "@working-kit/shared";
+} from "@vibekits/shared";
 
 export interface WidgetHostBridge {
   invoke<TResult = unknown, TPayload = unknown>(envelope: WidgetCallEnvelope<TPayload>): Promise<TResult>;

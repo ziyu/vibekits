@@ -8,7 +8,7 @@ importers:
 
   .:
     devDependencies:
-      '@working-kit/widget-sdk':
+      '@vibekits/widget-sdk':
         specifier: link:../../../packages/widget-sdk
         version: link:../../../packages/widget-sdk
       typescript:

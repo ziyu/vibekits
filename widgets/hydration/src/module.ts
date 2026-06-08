@@ -1,4 +1,4 @@
-import type { WidgetModuleMountContext, WidgetRuntime } from "@working-kit/widget-sdk";
+import type { WidgetModuleMountContext, WidgetRuntime } from "@vibekits/widget-sdk";
 
 const STATE_KEY = "reminder-state";
 
@@ -19,7 +19,7 @@ const defaultState: ReminderState = {
 export function mount(context: WidgetModuleMountContext) {
   const { container, contribution, runtime, surface } = context;
   injectStyles();
-  container.className = "wk-reminder-widget";
+  container.className = "vk-reminder-widget";
 
   if (contribution?.slot === "background" || surface.id === "background") {
     return mountBackground(runtime);
@@ -43,7 +43,7 @@ function mountBackground(runtime: WidgetRuntime) {
 
     void openToast(runtime);
     void runtime.notification.send({
-      title: "Working Kit",
+      title: "VibeKits",
       body: "喝一口水，给脑子加点缓冲区。"
     });
     setState(runtime, { ...state, lastTriggeredAt: new Date().toISOString() });
@@ -53,12 +53,12 @@ function mountBackground(runtime: WidgetRuntime) {
 function renderCard(container: HTMLElement, runtime: WidgetRuntime) {
   const state = getState(runtime);
   container.replaceChildren(
-    el("section", { className: "wk-card accent-water" }, [
-      el("div", { className: "wk-icon" }, ["💧"]),
+    el("section", { className: "vk-card accent-water" }, [
+      el("div", { className: "vk-icon" }, ["💧"]),
       el("span", {}, ["喝水提醒"]),
       el("strong", {}, [nextReminderCopy(minutesUntilNextReminder(state))]),
       el("button", {
-        className: "wk-button",
+        className: "vk-button",
         onClick: () => {
           void openToast(runtime);
           setState(runtime, { ...getState(runtime), lastTriggeredAt: new Date().toISOString() });
@@ -88,7 +88,7 @@ function renderSettings(container: HTMLElement, runtime: WidgetRuntime) {
   });
 
   container.replaceChildren(
-    el("section", { className: "wk-settings" }, [
+    el("section", { className: "vk-settings" }, [
       el("h2", {}, ["💧 喝水提醒"]),
       el("label", { className: "field-row" }, [el("span", {}, ["喝水间隔"]), range, value]),
       el("label", { className: "toggle-row" }, [el("span", {}, ["💧"]), el("strong", {}, ["启用喝水提醒"]), toggle])
@@ -178,20 +178,20 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string,
 }
 
 function injectStyles() {
-  if (document.getElementById("wk-reminder-widget-style")) return;
+  if (document.getElementById("vk-reminder-widget-style")) return;
   const style = document.createElement("style");
-  style.id = "wk-reminder-widget-style";
+  style.id = "vk-reminder-widget-style";
   style.textContent = `
-    .wk-reminder-widget { color: #20242b; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; height: 100%; width: 100%; }
-    .wk-card { background: #dff8ef; border: 2px solid #20242b; border-radius: 8px; box-shadow: 6px 6px 0 #20242b; box-sizing: border-box; display: grid; gap: 10px; height: 100%; padding: 18px; }
-    .wk-icon { align-items: center; background: #9bdcca; border: 2px solid #20242b; border-radius: 8px; display: flex; font-size: 22px; height: 44px; justify-content: center; width: 44px; }
-    .wk-card span { color: #5c6270; font-size: 13px; font-weight: 900; }
-    .wk-card strong { font-size: 26px; line-height: 1.05; }
-    .wk-button, .toggle-on, .toggle-off { border: 2px solid #20242b; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 900; padding: 8px 12px; }
-    .wk-button, .toggle-on { background: #20242b; color: #fff; }
+    .vk-reminder-widget { color: #20242b; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; height: 100%; width: 100%; }
+    .vk-card { background: #dff8ef; border: 2px solid #20242b; border-radius: 8px; box-shadow: 6px 6px 0 #20242b; box-sizing: border-box; display: grid; gap: 10px; height: 100%; padding: 18px; }
+    .vk-icon { align-items: center; background: #9bdcca; border: 2px solid #20242b; border-radius: 8px; display: flex; font-size: 22px; height: 44px; justify-content: center; width: 44px; }
+    .vk-card span { color: #5c6270; font-size: 13px; font-weight: 900; }
+    .vk-card strong { font-size: 26px; line-height: 1.05; }
+    .vk-button, .toggle-on, .toggle-off { border: 2px solid #20242b; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 900; padding: 8px 12px; }
+    .vk-button, .toggle-on { background: #20242b; color: #fff; }
     .toggle-off { background: #fff; color: #20242b; }
-    .wk-settings { display: grid; gap: 14px; }
-    .wk-settings h2 { align-items: center; display: flex; font-size: 20px; gap: 8px; margin: 0; }
+    .vk-settings { display: grid; gap: 14px; }
+    .vk-settings h2 { align-items: center; display: flex; font-size: 20px; gap: 8px; margin: 0; }
     .field-row, .toggle-row { align-items: center; background: #fff; border: 2px solid #20242b; border-radius: 8px; display: grid; gap: 10px; grid-template-columns: 110px 1fr auto; padding: 12px; }
     .desktop-reminder-overlay { align-items: end; background: transparent; display: flex; height: 100%; padding: 8px; width: 100%; }
     .reminder-toast { align-items: center; background: rgba(223,248,239,.96); border: 2px solid #20242b; border-radius: 8px; box-shadow: 6px 6px 0 rgba(32,36,43,.24); box-sizing: border-box; display: grid; gap: 12px; grid-template-columns: auto 1fr auto; min-height: 92px; padding: 14px; width: 100%; }

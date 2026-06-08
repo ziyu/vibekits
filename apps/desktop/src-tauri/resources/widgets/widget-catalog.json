@@ -1,28 +1,28 @@
 {
   "widgets": [
     {
-      "id": "com.workingkit.flight-prompt",
+      "id": "com.vibekits.flight-prompt",
       "version": "1.0.0",
-      "fileName": "com.workingkit.flight-prompt-1.0.0.wk-widget.zip",
-      "sha256": "def9f04f9b1c1d47907e354148d6ef93b9448c184da5fde653927ecf0889b153"
+      "fileName": "com.vibekits.flight-prompt-1.0.0.vibekits-widget.zip",
+      "sha256": "7019689ea07ff48fc2c0da7d0eaeecbd2f98d72ceebf9232314cf55d26dac9a3"
     },
     {
-      "id": "com.workingkit.hydration",
+      "id": "com.vibekits.hydration",
       "version": "1.0.0",
-      "fileName": "com.workingkit.hydration-1.0.0.wk-widget.zip",
-      "sha256": "191dcc016436da107e93267fefaa63d2741a7ba12b073c1664c6f336cf4b30c1"
+      "fileName": "com.vibekits.hydration-1.0.0.vibekits-widget.zip",
+      "sha256": "6561e62ae574769b85bd7753680e55a31d6f23854b494ebc30ce17adb1f0546b"
     },
     {
-      "id": "com.workingkit.standup",
+      "id": "com.vibekits.standup",
       "version": "1.0.0",
-      "fileName": "com.workingkit.standup-1.0.0.wk-widget.zip",
-      "sha256": "bfaab40d52a356d667f645fcb2ab20f5ad4e3838847e662ebbcfd725ba76df30"
+      "fileName": "com.vibekits.standup-1.0.0.vibekits-widget.zip",
+      "sha256": "d0ffc2a3f0d801f6d6f8303730c2fe9045ccc6e7b28932475f2854de97cc7f26"
     },
     {
-      "id": "com.workingkit.sticky-notes",
+      "id": "com.vibekits.sticky-notes",
       "version": "1.0.0",
-      "fileName": "com.workingkit.sticky-notes-1.0.0.wk-widget.zip",
-      "sha256": "8d8c8c59e9bc206006102c5abd73d221df10a8f4a900347271e782348738cb94"
+      "fileName": "com.vibekits.sticky-notes-1.0.0.vibekits-widget.zip",
+      "sha256": "6683997e10d643c73892438617ef8c1ef7e24ffd07a7ef79947248c4af6a0a1d"
     }
   ]
 }

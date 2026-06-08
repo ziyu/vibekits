@@ -16,7 +16,7 @@ const packageName = basename(widgetRoot);
 const stagingRoot = resolve(widgetRoot, ".widget-package");
 const packageRoot = resolve(stagingRoot, packageName);
 const outputDir = resolve(repoRoot, "dist/widgets");
-const outputFile = `${manifest.id}-${manifest.version}.wk-widget.zip`;
+const outputFile = `${manifest.id}-${manifest.version}.vibekits-widget.zip`;
 const outputPath = resolve(outputDir, outputFile);
 
 if (!existsSync(resolve(widgetRoot, "dist"))) {

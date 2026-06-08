@@ -2,11 +2,11 @@
 
 Status: historical design note. The current implementation has moved past the
 `widgets/builtin` / React module aggregation model. Maintained widgets now build
-installable `.wk-widget.zip` packages and are preinstalled from app resources.
+installable `.vibekits-widget.zip` packages and are preinstalled from app resources.
 Use [Preinstalled Widget Zip Architecture](./preinstalled-widget-zip-architecture.md)
 as the source of truth for packaging and app startup behavior.
 
-This document defines the target architecture for Working Kit widgets. It is intentionally stricter than the current MVP code because it describes the shape we need before supporting many built-in widgets and external widget packages.
+This document defines the target architecture for VibeKits widgets. It is intentionally stricter than the current MVP code because it describes the shape we need before supporting many built-in widgets and external widget packages.
 
 For the source-agnostic runtime plan that makes built-in and external widgets share the same implementation path, see [Unified Widget Runtime](./unified-widget-runtime.md).
 
@@ -81,7 +81,7 @@ apps/desktop
 
 ## Public SDK Shape
 
-`@working-kit/widget-sdk` should expose platform primitives only:
+`@vibekits/widget-sdk` should expose platform primitives only:
 
 ```ts
 export interface WidgetRuntime {
@@ -130,7 +130,7 @@ Those belong to individual widget packages.
 
 ## React Contribution Layer
 
-React should be optional and separate from the core SDK. A future `@working-kit/widget-react` package can define generic UI contribution helpers:
+React should be optional and separate from the core SDK. A future `@vibekits/widget-react` package can define generic UI contribution helpers:
 
 ```ts
 export interface WidgetComponentProps {
@@ -272,10 +272,10 @@ widgets/builtin
 `widgets/builtin` should do only this:
 
 ```ts
-import flightPrompt from "@working-kit/widget-flight-prompt";
-import hydration from "@working-kit/widget-hydration";
-import standup from "@working-kit/widget-standup";
-import stickyNotes from "@working-kit/widget-sticky-notes";
+import flightPrompt from "@vibekits/widget-flight-prompt";
+import hydration from "@vibekits/widget-hydration";
+import standup from "@vibekits/widget-standup";
+import stickyNotes from "@vibekits/widget-sticky-notes";
 
 export const builtInWidgetModules = [
   flightPrompt,
@@ -319,7 +319,7 @@ Widget storage is scoped by widget ID:
 ```text
 appData/
   widgets/
-    com.workingkit.hydration/
+    com.vibekits.hydration/
       settings.json
       state.json
     com.example.third-party/
@@ -367,9 +367,9 @@ Overlay routes are namespaced:
 Examples:
 
 ```text
-#/overlay/widget/com.workingkit.flight-prompt/flyover
-#/overlay/widget/com.workingkit.hydration/toast
-#/overlay/widget/com.workingkit.sticky-notes/note/note-1
+#/overlay/widget/com.vibekits.flight-prompt/flyover
+#/overlay/widget/com.vibekits.hydration/toast
+#/overlay/widget/com.vibekits.sticky-notes/note/note-1
 ```
 
 The host parses only the generic route. The widget owns the surface and remaining route segments.

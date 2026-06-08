@@ -9,7 +9,7 @@
     "package:widget": "pnpm build && node scripts/package-widget.mjs"
   },
   "devDependencies": {
-    "@working-kit/widget-sdk": "link:../../../packages/widget-sdk",
+    "@vibekits/widget-sdk": "link:../../../packages/widget-sdk",
     "typescript": "^5.9.0"
   }
 }

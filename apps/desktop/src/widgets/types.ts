@@ -6,8 +6,8 @@ import type {
   WidgetManifest,
   WidgetSurfaceRenderer,
   WidgetSurfaceManifest
-} from "@working-kit/shared";
-import type { WidgetRuntime } from "@working-kit/widget-sdk";
+} from "@vibekits/shared";
+import type { WidgetRuntime } from "@vibekits/widget-sdk";
 
 export interface ResolvedWidgetSurface extends WidgetSurfaceManifest {
   id: string;

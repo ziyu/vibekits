@@ -6,7 +6,7 @@ import {
   requestPermission,
   sendNotification
 } from "@tauri-apps/plugin-notification";
-import type { WidgetInstallRecord } from "@working-kit/shared";
+import type { WidgetInstallRecord } from "@vibekits/shared";
 
 export const isTauriRuntime = () => Boolean((globalThis.window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
 
@@ -30,10 +30,10 @@ export async function installNativePluginFromPath(kind: "folder" | "zip"): Promi
           multiple: false
         }
       : {
-          title: "选择 .wk-widget.zip",
+          title: "选择 .vibekits-widget.zip",
           directory: false,
           multiple: false,
-          filters: [{ name: "Working Kit Widget", extensions: ["zip"] }]
+          filters: [{ name: "VibeKits Widget", extensions: ["zip"] }]
         }
   );
   if (!selected || Array.isArray(selected)) return null;

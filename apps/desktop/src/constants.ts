@@ -1,8 +1,8 @@
 import type { AppSettings } from "./types";
 
 export const STORAGE_KEYS = {
-  widgets: "working-kit.widgets",
-  settings: "working-kit.settings"
+  widgets: "vibekits.widgets",
+  settings: "vibekits.settings"
 } as const;
 
 export const defaultSettings: AppSettings = {

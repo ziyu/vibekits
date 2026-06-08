@@ -1,11 +1,11 @@
 # External Widget Development
 
-This guide describes how to build a widget package for Working Kit without
+This guide describes how to build a widget package for VibeKits without
 modifying the host application.
 
 External widgets are ordinary local packages. They can use any package manager,
 any frontend toolchain, and either the `module` or `iframe` renderer. The final
-artifact is a folder or `.wk-widget.zip` that contains `manifest.json`.
+artifact is a folder or `.vibekits-widget.zip` that contains `manifest.json`.
 
 ## Package Anatomy
 
@@ -179,7 +179,7 @@ rejections. See [Widget Runtime API v1](./widget-runtime-api-v1.md).
 
 ## Build
 
-Working Kit does not prescribe a build system. Use your own package manager and
+VibeKits does not prescribe a build system. Use your own package manager and
 toolchain.
 
 ```text
@@ -192,23 +192,23 @@ the files you want to ship.
 
 ## CLI
 
-The widget CLI is published as `@working-kit/widget-tools` and exposes the
-`working-kit-widget` binary.
+The widget CLI is published as `@vibekits/widget-tools` and exposes the
+`vibekits-widget` binary.
 
 Run it without installing:
 
 ```text
-npm exec --package @working-kit/widget-tools -- working-kit-widget validate .
-pnpm dlx @working-kit/widget-tools validate .
-yarn dlx @working-kit/widget-tools validate .
-bunx @working-kit/widget-tools validate .
+npm exec --package @vibekits/widget-tools -- vibekits-widget validate .
+pnpm dlx @vibekits/widget-tools validate .
+yarn dlx @vibekits/widget-tools validate .
+bunx @vibekits/widget-tools validate .
 ```
 
 Or install it in a widget package:
 
 ```text
-<pm> add -D @working-kit/widget-tools
-working-kit-widget validate .
+<pm> add -D @vibekits/widget-tools
+vibekits-widget validate .
 ```
 
 ## Validate
@@ -216,7 +216,7 @@ working-kit-widget validate .
 Validate the package before installing it:
 
 ```text
-working-kit-widget validate .
+vibekits-widget validate .
 ```
 
 Validation checks:
@@ -233,7 +233,7 @@ Validation checks:
 Create a zip:
 
 ```text
-working-kit-widget package . --out dist/widgets
+vibekits-widget package . --out dist/widgets
 ```
 
 The package command uses a pure Node.js zip implementation and does not require
@@ -242,7 +242,7 @@ system `zip` or `unzip` commands.
 This creates:
 
 ```text
-dist/widgets/<manifest.id>-<manifest.version>.wk-widget.zip
+dist/widgets/<manifest.id>-<manifest.version>.vibekits-widget.zip
 ```
 
 The package command includes:
@@ -260,7 +260,7 @@ It excludes source files and lockfiles by default unless explicitly requested.
 Inspect a zip before sharing it:
 
 ```text
-working-kit-widget inspect dist/widgets/com.example.my-widget-1.0.0.wk-widget.zip
+vibekits-widget inspect dist/widgets/com.example.my-widget-1.0.0.vibekits-widget.zip
 ```
 
 Inspect prints:
@@ -280,7 +280,7 @@ from CI, scripts, or AI-agent skills.
 In the app, install either:
 
 - the package folder containing `manifest.json`
-- the generated `.wk-widget.zip`
+- the generated `.vibekits-widget.zip`
 
 Folder installation is useful while developing. Zip installation is useful for
 testing what other users will receive.
@@ -294,8 +294,8 @@ picker.
 
 If a widget installs but renders blank:
 
-1. Run `working-kit-widget validate .`.
-2. Run `working-kit-widget inspect <zip>`.
+1. Run `vibekits-widget validate .`.
+2. Run `vibekits-widget inspect <zip>`.
 3. Confirm every manifest `entry` exists in the zip.
 4. Confirm every contribution references an existing surface.
 5. Confirm a module surface exports `mount(context)` or `default(context)`.

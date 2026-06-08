@@ -1,12 +1,12 @@
-# Working Kit Widget Author Skill Design
+# VibeKits Widget Author Skill Design
 
 This document designs a Codex skill for creating, modifying, validating, and
-packaging Working Kit widget packages.
+packaging VibeKits widget packages.
 
 The skill's world is deliberately small:
 
 ```text
-widget package in, .wk-widget.zip out
+widget package in, .vibekits-widget.zip out
 ```
 
 It should help an AI agent work inside any ordinary developer directory and
@@ -17,14 +17,14 @@ produce a valid widget package.
 Recommended folder name:
 
 ```text
-working-kit-widget-author
+vibekits-widget-author
 ```
 
 Recommended metadata:
 
 ```yaml
-name: working-kit-widget-author
-description: Create, modify, validate, package, and debug Working Kit desktop widget packages. Use when authoring .wk-widget.zip packages, editing manifest.json, implementing module or iframe surfaces, adding dashboard/settings/tab/overlay/background/action contributions, or fixing widget package validation errors.
+name: vibekits-widget-author
+description: Create, modify, validate, package, and debug VibeKits desktop widget packages. Use when authoring .vibekits-widget.zip packages, editing manifest.json, implementing module or iframe surfaces, adding dashboard/settings/tab/overlay/background/action contributions, or fixing widget package validation errors.
 ```
 
 ## Core Mental Model
@@ -61,9 +61,9 @@ Decide or infer:
 Use the widget CLI as the source of truth:
 
 ```text
-working-kit-widget validate . --json
-working-kit-widget package . --out dist/widgets --json
-working-kit-widget inspect <zip> --json
+vibekits-widget validate . --json
+vibekits-widget package . --out dist/widgets --json
+vibekits-widget inspect <zip> --json
 ```
 
 Fix validation errors and repeat until the package is valid.
@@ -88,23 +88,23 @@ If no package manager is clear, use neutral wording:
 <pm> run build
 ```
 
-When the widget CLI is missing, add or suggest `@working-kit/widget-tools` using
+When the widget CLI is missing, add or suggest `@vibekits/widget-tools` using
 the inferred package manager. Do not force one package manager.
 
 Examples:
 
 ```text
-npm exec --package @working-kit/widget-tools -- working-kit-widget validate . --json
-pnpm dlx @working-kit/widget-tools validate . --json
-yarn dlx @working-kit/widget-tools validate . --json
-bunx @working-kit/widget-tools validate . --json
+npm exec --package @vibekits/widget-tools -- vibekits-widget validate . --json
+pnpm dlx @vibekits/widget-tools validate . --json
+yarn dlx @vibekits/widget-tools validate . --json
+bunx @vibekits/widget-tools validate . --json
 ```
 
 ## Create Workflow
 
 1. Determine the target directory.
 2. Choose `module` or `iframe`.
-3. Prefer `working-kit-widget init <dir> --renderer module|iframe` when the CLI
+3. Prefer `vibekits-widget init <dir> --renderer module|iframe` when the CLI
    is available.
 4. Write or adjust `manifest.json`.
 5. Implement entry files for declared surfaces.
@@ -235,7 +235,7 @@ widget is simple, mostly static, or benefits from stronger browser isolation.
 
 ## Useful Guardrails
 
-- Use `working-kit-widget`; do not hand-roll zip packaging.
+- Use `vibekits-widget`; do not hand-roll zip packaging.
 - Do not skip `validate` and `inspect`.
 - Do not declare permissions the widget does not use.
 - Do not call runtime capabilities that are not declared.
@@ -250,9 +250,9 @@ widget is simple, mostly static, or benefits from stronger browser isolation.
 Required commands:
 
 ```text
-working-kit-widget validate . --json
-working-kit-widget package . --out dist/widgets --json
-working-kit-widget inspect <zip> --json
+vibekits-widget validate . --json
+vibekits-widget package . --out dist/widgets --json
+vibekits-widget inspect <zip> --json
 ```
 
 Validation should confirm:
@@ -272,7 +272,7 @@ Validation should confirm:
 Recommended implementation:
 
 ```text
-working-kit-widget-author/
+vibekits-widget-author/
   SKILL.md
   references/
     package-contract.md
@@ -283,7 +283,7 @@ working-kit-widget-author/
 `SKILL.md` should stay short. References should contain detailed field lists,
 runtime examples, and troubleshooting notes.
 
-Do not bundle widget templates into the skill. Use `working-kit-widget init` for
+Do not bundle widget templates into the skill. Use `vibekits-widget init` for
 starters so the skill and CLI do not drift.
 
 ## Expected Result
@@ -293,5 +293,5 @@ After the skill runs, the developer should have:
 - a widget package directory
 - a valid `manifest.json`
 - implemented surface entry files
-- a generated `.wk-widget.zip`
+- a generated `.vibekits-widget.zip`
 - a validation summary from `validate` and `inspect`

@@ -1,4 +1,4 @@
-import type { WidgetContributionSlot, WidgetInstallRecord } from "@working-kit/shared";
+import type { WidgetContributionSlot, WidgetInstallRecord } from "@vibekits/shared";
 import { resolveInstalledWidgets } from "./sources/installed";
 import {
   getWidgetTabs,

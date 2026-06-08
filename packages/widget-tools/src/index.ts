@@ -16,7 +16,7 @@ import {
   validateWidgetManifest,
   type WidgetContributionDescriptor,
   type WidgetManifest
-} from "@working-kit/shared";
+} from "@vibekits/shared";
 import { createZip, readZip } from "./zip.js";
 
 export interface DiagnosticResult {
@@ -143,7 +143,7 @@ export function packageWidget(packageDir: string, options: PackageOptions): Pack
   const stagingRoot = resolve(widgetRoot, ".widget-package");
   const packageRoot = resolve(stagingRoot, packageName);
   const outputDir = resolve(options.outDir);
-  const outputPath = resolve(outputDir, `${manifest.id}-${manifest.version}.wk-widget.zip`);
+  const outputPath = resolve(outputDir, `${manifest.id}-${manifest.version}.vibekits-widget.zip`);
 
   rmSync(stagingRoot, { force: true, recursive: true });
   rmSync(outputPath, { force: true });
@@ -312,7 +312,7 @@ function shouldCopy(sourceRoot: string, source: string, options: { includeLockfi
   const name = basename(source);
   const rel = relative(sourceRoot, source);
   if (rel.split(sep).some((part) => DEFAULT_EXCLUDES.has(part))) return false;
-  if (name.endsWith(".wk-widget.zip")) return false;
+  if (name.endsWith(".vibekits-widget.zip") || name.endsWith(".wk-widget.zip")) return false;
   if (!options.includeLockfiles && LOCKFILES.has(name)) return false;
   return true;
 }
