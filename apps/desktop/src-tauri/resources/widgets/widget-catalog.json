@@ -4,19 +4,19 @@
       "id": "com.vibekits.flight-prompt",
       "version": "1.0.0",
       "fileName": "com.vibekits.flight-prompt-1.0.0.vibekits-widget.zip",
-      "sha256": "600d6152ac8973e406abf7eda64bed3715d4f76959c7770bb6c678c60ecc3369"
+      "sha256": "52dd9258a3aaaadba33c0204805d2fae236c5b44a7cb0e1c38192ecaf186a7cd"
     },
     {
       "id": "com.vibekits.reminders",
       "version": "1.0.0",
       "fileName": "com.vibekits.reminders-1.0.0.vibekits-widget.zip",
-      "sha256": "ad5e1eddb9c9fd73fdf9d38e3daedc0ecd587f82df10149667b04677dc5ed3f5"
+      "sha256": "a0447a30f0e3ef6d4bdf75226488a1e2d2570ef11f61249ebc44445837d05642"
     },
     {
       "id": "com.vibekits.sticky-notes",
       "version": "1.0.0",
       "fileName": "com.vibekits.sticky-notes-1.0.0.vibekits-widget.zip",
-      "sha256": "05af532d57f8620965325e521b4ddd209bb2ea2cbd866b4a12fcbfbba0fcd4ba"
+      "sha256": "9e259ffec19ab62021081ee0fa53111c5342ee4e898fd59c0c709f45c5d2d98f"
     }
   ]
 }

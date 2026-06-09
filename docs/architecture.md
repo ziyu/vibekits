@@ -26,8 +26,7 @@ apps/desktop
 packages/shared      Manifest schema, shared types, validation helpers
 packages/widget-sdk  Runtime capabilities and non-React protocol types used by widget packages
 widgets/flight-prompt
-widgets/hydration
-widgets/standup
+widgets/reminders
 widgets/sticky-notes Maintained widget packages that build .vibekits-widget.zip artifacts
 examples/widgets     Importable example widget packages
 preinstalled-widgets.json App-bundled widget zip catalog source

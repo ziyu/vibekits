@@ -1,6 +1,7 @@
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
+    collections::HashSet,
     fs,
     fs::File,
     io::{self, Read},
@@ -21,8 +22,14 @@ const PLUGINS_DIR: &str = "plugins";
 const DATA_DIR: &str = "widget-data";
 const PREINSTALLED_SOURCE: &str = "preinstalled-zip";
 const PREINSTALLED_CATALOG: &str = "widget-catalog.json";
-const ALLOWED_PERMISSIONS: &[&str] =
-    &["storage", "schedule", "overlay", "window", "notification", "settings"];
+const ALLOWED_PERMISSIONS: &[&str] = &[
+    "storage",
+    "schedule",
+    "overlay",
+    "window",
+    "notification",
+    "settings",
+];
 const ALLOWED_CONTRIBUTION_SLOTS: &[&str] = &[
     "background",
     "dashboard.hero",
@@ -76,6 +83,11 @@ pub(crate) fn sync_preinstalled_widgets_inner(
         serde_json::from_str(&fs::read_to_string(catalog_path).map_err(to_string)?)
             .map_err(to_string)?;
     let mut registry = read_registry(app)?;
+    let bundled_ids = catalog
+        .widgets
+        .iter()
+        .map(|entry| entry.id.clone())
+        .collect::<HashSet<_>>();
 
     for entry in catalog.widgets {
         let zip_path = resource_dir.join(&entry.file_name);
@@ -97,6 +109,7 @@ pub(crate) fn sync_preinstalled_widgets_inner(
         sync_preinstalled_widget(app, &mut registry, &entry, &zip_path, &package_hash)?;
     }
 
+    remove_retired_preinstalled_widgets(app, &mut registry, &bundled_ids)?;
     write_registry(app, &registry)?;
     Ok(registry)
 }
@@ -376,6 +389,40 @@ fn sync_preinstalled_widget(
 
     registry.retain(|item| item.manifest.id != record.manifest.id);
     registry.push(record);
+    Ok(())
+}
+
+fn remove_retired_preinstalled_widgets(
+    app: &AppHandle,
+    registry: &mut Vec<WidgetInstallRecord>,
+    bundled_ids: &HashSet<String>,
+) -> Result<(), String> {
+    let app_dir = ensure_app_dir(app)?;
+    remove_retired_preinstalled_widgets_from_app_dir(&app_dir, registry, bundled_ids)
+}
+
+fn remove_retired_preinstalled_widgets_from_app_dir(
+    app_dir: &Path,
+    registry: &mut Vec<WidgetInstallRecord>,
+    bundled_ids: &HashSet<String>,
+) -> Result<(), String> {
+    let retired_ids = registry
+        .iter()
+        .filter(|item| item.source == PREINSTALLED_SOURCE)
+        .filter(|item| !bundled_ids.contains(&item.manifest.id))
+        .map(|item| item.manifest.id.clone())
+        .collect::<Vec<_>>();
+
+    for widget_id in &retired_ids {
+        let plugin_dir = app_dir.join(PLUGINS_DIR).join(safe_widget_id(widget_id));
+        if plugin_dir.exists() {
+            fs::remove_dir_all(plugin_dir).map_err(to_string)?;
+        }
+    }
+
+    registry.retain(|item| {
+        item.source != PREINSTALLED_SOURCE || bundled_ids.contains(&item.manifest.id)
+    });
     Ok(())
 }
 
@@ -687,7 +734,13 @@ fn to_string(error: impl std::fmt::Display) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::{collections::HashMap, fs, fs::File, io::Write, path::PathBuf};
+    use std::{
+        collections::{HashMap, HashSet},
+        fs,
+        fs::File,
+        io::Write,
+        path::PathBuf,
+    };
 
     use serde_json::json;
     use zip::{write::SimpleFileOptions, ZipWriter};
@@ -819,6 +872,69 @@ mod tests {
                 .unwrap();
 
         assert!(!entry.html.trim().is_empty());
+        let _ = fs::remove_dir_all(app_dir);
+    }
+
+    #[test]
+    fn remove_retired_preinstalled_widgets_removes_package_but_preserves_data() {
+        let app_dir = test_package_root("retired-preinstalled");
+        let retired_id = "com.vibekits.hydration";
+        let active_id = "com.vibekits.reminders";
+        let retired_plugin_dir = app_dir.join(PLUGINS_DIR).join(retired_id);
+        let active_plugin_dir = app_dir.join(PLUGINS_DIR).join(active_id);
+        let retired_data_file = app_dir
+            .join(DATA_DIR)
+            .join(format!("{}.json", safe_widget_id(retired_id)));
+
+        fs::create_dir_all(&retired_plugin_dir).unwrap();
+        fs::create_dir_all(&active_plugin_dir).unwrap();
+        fs::create_dir_all(retired_data_file.parent().unwrap()).unwrap();
+        fs::write(
+            retired_plugin_dir.join("module.js"),
+            "export function mount() {}\n",
+        )
+        .unwrap();
+        fs::write(
+            active_plugin_dir.join("module.js"),
+            "export function mount() {}\n",
+        )
+        .unwrap();
+        fs::write(&retired_data_file, "{\"intervalMinutes\":50}\n").unwrap();
+
+        let mut retired_manifest = valid_manifest();
+        retired_manifest.id = retired_id.into();
+        let mut active_manifest = valid_manifest();
+        active_manifest.id = active_id.into();
+        let mut registry = vec![
+            WidgetInstallRecord {
+                manifest: retired_manifest,
+                source: PREINSTALLED_SOURCE.into(),
+                enabled: true,
+                installed_at: "1".into(),
+                package_hash: Some("old".into()),
+                source_path: None,
+                preinstalled: None,
+            },
+            WidgetInstallRecord {
+                manifest: active_manifest,
+                source: PREINSTALLED_SOURCE.into(),
+                enabled: true,
+                installed_at: "1".into(),
+                package_hash: Some("current".into()),
+                source_path: None,
+                preinstalled: None,
+            },
+        ];
+        let bundled_ids = HashSet::from([active_id.to_string()]);
+
+        remove_retired_preinstalled_widgets_from_app_dir(&app_dir, &mut registry, &bundled_ids)
+            .unwrap();
+
+        assert_eq!(registry.len(), 1);
+        assert_eq!(registry[0].manifest.id, active_id);
+        assert!(!retired_plugin_dir.exists());
+        assert!(active_plugin_dir.exists());
+        assert!(retired_data_file.exists());
         let _ = fs::remove_dir_all(app_dir);
     }
 

@@ -4,6 +4,12 @@
   "private": true,
   "packageManager": "pnpm@11.1.2",
   "scripts": {
+    "changeset": "changeset",
+    "changeset:status": "changeset status --since=origin/main",
+    "version:packages": "changeset version",
+    "release:publish": "changeset publish",
+    "release:check": "pnpm test && pnpm build && pnpm build:preinstalled && node scripts/verify-release.mjs && cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "release:desktop": "pnpm release:check && pnpm tauri:build",
     "dev": "pnpm --filter @vibekits/desktop dev",
     "build": "pnpm -r build",
     "build:preinstalled": "node scripts/build-preinstalled-widgets.mjs",
@@ -15,6 +21,7 @@
     "tauri:build": "pnpm --filter @vibekits/desktop tauri:build"
   },
   "devDependencies": {
+    "@changesets/cli": "^2.29.0",
     "@types/node": "^24.0.0",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"
