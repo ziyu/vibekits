@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "com.vibekits.reminders",
+  "name": "定时提示",
+  "version": "1.0.0",
+  "description": "创建可配置间隔的桌面定时提示。",
+  "author": "VibeKits",
+  "entry": "dist/module.js",
+  "icon": "bell",
+  "permissions": ["overlay", "window", "schedule", "storage", "notification", "settings"],
+  "defaultWindow": {
+    "kind": "overlay",
+    "width": 360,
+    "height": 168,
+    "position": "bottom-right",
+    "transparent": true,
+    "clickThrough": false
+  },
+  "settingsSchema": {
+    "reminders": { "type": "array", "default": [] }
+  },
+  "surfaces": {
+    "main": { "entry": "dist/module.js", "renderer": "module" },
+    "settings": { "entry": "dist/module.js", "renderer": "module" },
+    "background": { "entry": "dist/module.js", "renderer": "module" },
+    "toast": {
+      "entry": "dist/module.js",
+      "renderer": "module",
+      "window": {
+        "kind": "overlay",
+        "width": 420,
+        "height": 168,
+        "position": "bottom-right",
+        "transparent": true,
+        "clickThrough": false
+      }
+    }
+  },
+  "contributions": [
+    { "id": "background", "slot": "background", "label": "定时提示后台", "surface": "background", "icon": "bell" },
+    { "id": "dashboard", "slot": "dashboard.card", "label": "定时提示", "surface": "main", "icon": "bell" },
+    { "id": "settings", "slot": "settings.section", "label": "定时提示", "surface": "settings", "icon": "bell" },
+    { "id": "toast", "slot": "overlay.route", "label": "定时提示", "surface": "toast", "icon": "bell" },
+    { "id": "remind-now", "slot": "widget.action", "label": "提醒一次", "surface": "toast", "icon": "bell" }
+  ]
+}

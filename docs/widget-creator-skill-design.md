@@ -143,7 +143,7 @@ Required fields:
   "author": "Author",
   "entry": "src/module.js",
   "icon": "sparkles",
-  "permissions": ["storage", "settings", "overlay"],
+  "permissions": ["storage", "settings", "overlay", "window"],
   "defaultWindow": {
     "kind": "overlay",
     "width": 360,
@@ -227,6 +227,7 @@ runtime.window.startDrag();
 ```
 
 Declare every capability used in `manifest.permissions`.
+Window calls require `window`; overlay creation still requires `overlay`.
 
 ## Iframe Surface
 

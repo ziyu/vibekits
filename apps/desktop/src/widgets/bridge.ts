@@ -40,6 +40,8 @@ export async function handleWidgetBridgeCall(
       return handleNotificationCall(runtime, envelope.method, payload);
     case "overlay":
       return handleOverlayCall(runtime, envelope.method, payload, onClose);
+    case "window":
+      return handleWindowCall(runtime, envelope.method, payload);
     default:
       throw new Error(`unsupported capability: ${String(capability)}`);
   }
@@ -102,6 +104,24 @@ export function createPermissionedWidgetRuntime(widget: WidgetInstallRecord, run
       send: (payload) => {
         authorize("notification");
         return runtime.notification.send(payload);
+      }
+    },
+    window: {
+      closeCurrent: () => {
+        authorize("window");
+        return runtime.window.closeCurrent();
+      },
+      positionCurrent: () => {
+        authorize("window");
+        return runtime.window.positionCurrent();
+      },
+      resizeCurrent: (size) => {
+        authorize("window");
+        return runtime.window.resizeCurrent(size);
+      },
+      startDrag: () => {
+        authorize("window");
+        return runtime.window.startDrag();
       }
     }
   };
@@ -231,6 +251,32 @@ async function handleOverlayCall(
   throw new Error(`unsupported overlay method: ${method}`);
 }
 
+async function handleWindowCall(
+  runtime: WidgetRuntime,
+  method: string,
+  payload: Record<string, unknown>
+) {
+  if (method === "closeCurrent") {
+    await runtime.window.closeCurrent();
+    return null;
+  }
+  if (method === "positionCurrent") {
+    return runtime.window.positionCurrent();
+  }
+  if (method === "resizeCurrent") {
+    await runtime.window.resizeCurrent({
+      width: readFiniteNumber(payload, "width"),
+      height: readFiniteNumber(payload, "height")
+    });
+    return null;
+  }
+  if (method === "startDrag") {
+    await runtime.window.startDrag();
+    return null;
+  }
+  throw new Error(`unsupported window method: ${method}`);
+}
+
 function isDeclaredPermission(widget: WidgetInstallRecord, capability: unknown): capability is WidgetPermission {
   return typeof capability === "string" && widget.manifest.permissions.includes(capability as WidgetPermission);
 }
@@ -238,6 +284,12 @@ function isDeclaredPermission(widget: WidgetInstallRecord, capability: unknown):
 function readKey(payload: Record<string, unknown>) {
   if (typeof payload.key === "string" && payload.key) return payload.key;
   throw new Error("payload.key is required");
+}
+
+function readFiniteNumber(payload: Record<string, unknown>, key: string) {
+  const value = payload[key];
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  throw new Error(`payload.${key} must be a finite number`);
 }
 
 function escapeAttribute(value: string) {

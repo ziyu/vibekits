@@ -27,6 +27,36 @@ describe("widget sdk", () => {
     );
   });
 
+  it("wraps current window bridge calls with the window capability", async () => {
+    const invoke = vi.fn().mockResolvedValue({ x: 12, y: 24 });
+    const client = createWidgetClient({
+      widgetId: "com.vibekits.test",
+      bridge: { invoke }
+    });
+
+    await expect(client.window.positionCurrent()).resolves.toEqual({ x: 12, y: 24 });
+    await client.window.resizeCurrent({ width: 320, height: 240 });
+
+    expect(invoke).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        widgetId: "com.vibekits.test",
+        capability: "window",
+        method: "positionCurrent",
+        payload: {}
+      })
+    );
+    expect(invoke).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        widgetId: "com.vibekits.test",
+        capability: "window",
+        method: "resizeCurrent",
+        payload: { width: 320, height: 240 }
+      })
+    );
+  });
+
   it("validates install record id against the manifest", () => {
     expect(() =>
       defineWidgetModule({
