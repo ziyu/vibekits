@@ -7,7 +7,7 @@ import {
   type WidgetRuntime,
   type WidgetStorageArea
 } from "@vibekits/widget-sdk";
-import { closeCurrentWindow, startDesktopWindowDrag } from "../overlays/windowControls";
+import { closeCurrentWindow, getCurrentWindowPosition, resizeCurrentWindow, startDesktopWindowDrag } from "../overlays/windowControls";
 import { showNativeOverlay, notify } from "../lib/native";
 
 export interface DesktopWidgetRuntimeOptions {
@@ -90,6 +90,8 @@ export function createDesktopWidgetRuntime({
     },
     window: {
       closeCurrent: closeCurrentWindow,
+      positionCurrent: getCurrentWindowPosition,
+      resizeCurrent: resizeCurrentWindow,
       startDrag: startDesktopWindowDrag
     }
   };

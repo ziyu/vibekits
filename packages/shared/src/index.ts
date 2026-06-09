@@ -2,6 +2,7 @@ export const WIDGET_PERMISSIONS = [
   "storage",
   "schedule",
   "overlay",
+  "window",
   "notification",
   "settings"
 ] as const;

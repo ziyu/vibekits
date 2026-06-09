@@ -121,14 +121,19 @@ Logs are intended for development and diagnostics.
 
 ## Window
 
-No manifest permission required for the current surface window.
+Required permission: `window`.
 
 ```js
 runtime.window.startDrag();
+const position = await runtime.window.positionCurrent();
+await runtime.window.resizeCurrent({ width: 320, height: 240 });
 runtime.window.closeCurrent();
 ```
 
-`startDrag` is useful for draggable note-like widgets. `closeCurrent` closes the
+Window calls are scoped to the current widget window. They cannot target another
+widget or an arbitrary host window. `startDrag` is useful for draggable note-like
+widgets, `positionCurrent` is useful for restoring freeform overlays,
+`resizeCurrent` adjusts the current overlay size, and `closeCurrent` closes the
 current overlay window when the host supports it.
 
 ## Common Errors

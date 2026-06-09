@@ -7,7 +7,7 @@
   "author": "VibeKits",
   "entry": "dist/module.js",
   "icon": "sticky-note",
-  "permissions": ["overlay", "storage", "settings"],
+  "permissions": ["overlay", "window", "storage", "settings"],
   "defaultWindow": {
     "kind": "note",
     "width": 320,
@@ -22,6 +22,7 @@
   },
   "surfaces": {
     "main": { "entry": "dist/module.js", "renderer": "module" },
+    "background": { "entry": "dist/module.js", "renderer": "module" },
     "note": {
       "entry": "dist/module.js",
       "renderer": "module",
@@ -36,6 +37,7 @@
     }
   },
   "contributions": [
+    { "id": "background", "slot": "background", "label": "便签后台", "surface": "background", "icon": "sticky-note" },
     { "id": "notes", "slot": "nav.tab", "label": "便签", "surface": "main", "icon": "sticky-note" },
     { "id": "note", "slot": "overlay.route", "label": "桌面便签", "surface": "note", "icon": "sticky-note" }
   ]

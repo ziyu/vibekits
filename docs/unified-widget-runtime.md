@@ -92,7 +92,7 @@ Every widget package, bundled or installed, has a manifest and a set of surfaces
   "name": "Breath Break",
   "version": "1.0.0",
   "entry": "index.html",
-  "permissions": ["storage", "settings", "schedule", "notification", "overlay"],
+  "permissions": ["storage", "settings", "schedule", "notification", "overlay", "window"],
   "surfaces": {
     "main": {
       "entry": "index.html"
@@ -285,9 +285,9 @@ interface WidgetRuntime {
   settings: WidgetStorageArea;
   schedule: WidgetScheduleService;
   overlay: WidgetOverlayService;
+  window: WidgetWindowService;
   notification: WidgetNotificationService;
   events: WidgetEventBus;
-  window: WidgetWindowService;
   logger: WidgetLogger;
 }
 ```
@@ -314,6 +314,13 @@ widget calls runtime.storage.set
 ```
 
 Built-in widgets may be trusted by distribution, but they should still declare permissions. The host can choose a different trust policy for bundled packages, but the code path should still pass through the same capability names and runtime APIs.
+
+Window operations are a first-class capability. A widget that closes, drags,
+reads, or resizes its current surface window must declare `window`. This keeps
+the host generic: it exposes current-window primitives, while widgets decide
+whether those primitives power a toast, flyover, sticky note, timer, or another
+surface. The `window` capability is scoped to the caller's current widget window
+and must not allow targeting arbitrary labels or other widgets.
 
 ## Overlay Model
 

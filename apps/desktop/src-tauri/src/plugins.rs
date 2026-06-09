@@ -22,7 +22,7 @@ const DATA_DIR: &str = "widget-data";
 const PREINSTALLED_SOURCE: &str = "preinstalled-zip";
 const PREINSTALLED_CATALOG: &str = "widget-catalog.json";
 const ALLOWED_PERMISSIONS: &[&str] =
-    &["storage", "schedule", "overlay", "notification", "settings"];
+    &["storage", "schedule", "overlay", "window", "notification", "settings"];
 const ALLOWED_CONTRIBUTION_SLOTS: &[&str] = &[
     "background",
     "dashboard.hero",
@@ -293,10 +293,6 @@ fn read_widget_entry_from_app_dir(
 }
 
 pub(crate) fn authorize(app: &AppHandle, widget_id: &str, permission: &str) -> Result<(), String> {
-    if widget_id.starts_with("com.vibekits.") {
-        return Ok(());
-    }
-
     let registry = read_registry(app)?;
     let record = registry
         .iter()

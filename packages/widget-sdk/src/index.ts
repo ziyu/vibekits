@@ -42,6 +42,12 @@ export interface WidgetHostClient {
   notification: {
     send(payload: NotificationPayload): Promise<void>;
   };
+  window: {
+    closeCurrent(): Promise<void>;
+    positionCurrent(): Promise<{ x: number; y: number } | null>;
+    resizeCurrent(size: { width: number; height: number }): Promise<void>;
+    startDrag(): Promise<void>;
+  };
 }
 
 export interface SchedulePayload {
@@ -130,6 +136,8 @@ export interface WidgetLogger {
 
 export interface WidgetWindowService {
   closeCurrent(): Promise<void> | void;
+  positionCurrent(): Promise<{ x: number; y: number } | null>;
+  resizeCurrent(size: { width: number; height: number }): Promise<void> | void;
   startDrag(): Promise<void> | void;
 }
 
@@ -288,6 +296,12 @@ export function createWidgetClient(options: WidgetClientOptions): WidgetHostClie
     },
     notification: {
       send: (payload) => call("notification", "send", payload)
+    },
+    window: {
+      closeCurrent: () => call("window", "closeCurrent", {}),
+      positionCurrent: () => call("window", "positionCurrent", {}),
+      resizeCurrent: (size) => call("window", "resizeCurrent", size),
+      startDrag: () => call("window", "startDrag", {})
     }
   };
 }
