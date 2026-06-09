@@ -1,5 +1,7 @@
 use serde::Serialize;
-use tauri::{AppHandle, LogicalSize, Manager, Size, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{
+    AppHandle, LogicalSize, Manager, Size, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+};
 
 use crate::{
     ids::{safe_widget_id, safe_window_label},
@@ -84,7 +86,10 @@ pub(crate) fn close_current_window(app: AppHandle, window: WebviewWindow) -> Res
 }
 
 #[tauri::command]
-pub(crate) fn start_drag_current_window(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+pub(crate) fn start_drag_current_window(
+    app: AppHandle,
+    window: WebviewWindow,
+) -> Result<(), String> {
     authorize_current_widget_window(&app, &window)?;
     window.start_dragging().map_err(to_string)
 }
@@ -129,7 +134,9 @@ fn authorize_current_widget_window(app: &AppHandle, window: &WebviewWindow) -> R
 
 fn current_widget_id(window: &WebviewWindow) -> Result<String, String> {
     let url = window.url().map_err(to_string)?;
-    let fragment = url.fragment().ok_or("current window is not a widget overlay")?;
+    let fragment = url
+        .fragment()
+        .ok_or("current window is not a widget overlay")?;
     let path = fragment
         .trim_start_matches('/')
         .split('?')

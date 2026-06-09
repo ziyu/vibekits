@@ -12,6 +12,7 @@ VibeKits is a cross-platform desktop widget platform for office workers. The MVP
 - `examples/widgets`: local widget package examples.
 - `examples/external-widgets`: standalone external widget starters.
 - `docs/external-widget-development.md`: external widget authoring guide.
+- `docs/release.md`: release surfaces, gates, and publishing flow.
 
 ## Scripts
 
