@@ -5,12 +5,8 @@
       "package": "widgets/flight-prompt"
     },
     {
-      "id": "com.vibekits.hydration",
-      "package": "widgets/hydration"
-    },
-    {
-      "id": "com.vibekits.standup",
-      "package": "widgets/standup"
+      "id": "com.vibekits.reminders",
+      "package": "widgets/reminders"
     },
     {
       "id": "com.vibekits.sticky-notes",

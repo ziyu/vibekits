@@ -7,7 +7,7 @@
   "author": "Widget Author",
   "entry": "src/module.js",
   "icon": "sparkles",
-  "permissions": ["storage", "settings", "overlay", "notification"],
+  "permissions": ["storage", "settings", "overlay", "window", "notification"],
   "defaultWindow": {
     "kind": "overlay",
     "width": 360,

@@ -9,7 +9,7 @@ const validManifest = {
   author: "VibeKits",
   entry: "index.html",
   icon: "icon.svg",
-  permissions: ["storage", "overlay"],
+  permissions: ["storage", "overlay", "window"],
   defaultWindow: {
     kind: "overlay",
     width: 320,

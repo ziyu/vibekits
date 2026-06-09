@@ -1,5 +1,6 @@
 import type { WidgetInstallRecord, WidgetSurfaceManifest } from "@vibekits/shared";
 import { readNativeWidgetEntry } from "../../lib/native";
+import { iconForWidget } from "../../lib/widgetIcons";
 import type { ResolvedWidget, ResolvedWidgetContribution, ResolvedWidgetSurface, WidgetRenderContext } from "../types";
 
 export function resolveInstalledWidgets(records: WidgetInstallRecord[], context: WidgetRenderContext): ResolvedWidget[] {
@@ -48,6 +49,7 @@ function toInstalledSurface(widgetId: string, id: string, surface: WidgetSurface
 function toInstalledContributions(record: WidgetInstallRecord): ResolvedWidgetContribution[] {
   return (record.manifest.contributions ?? []).map((contribution) => ({
     ...contribution,
+    iconNode: iconForWidget(contribution.icon ?? record.manifest.icon),
     surfaceRenderer: record.manifest.surfaces?.[contribution.surface]?.renderer ?? "iframe"
   }));
 }

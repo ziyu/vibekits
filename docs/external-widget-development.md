@@ -171,11 +171,17 @@ Widgets must declare the capabilities they use:
 - `storage`
 - `settings`
 - `overlay`
+- `window`
 - `notification`
 - `schedule`
 
 Runtime calls without the matching permission should be treated as host
 rejections. See [Widget Runtime API v1](./widget-runtime-api-v1.md).
+
+`window` is intentionally separate from `overlay`: `overlay` creates or manages
+widget overlay surfaces, while `window` controls the current surface window
+itself, such as closing, native dragging, reading position, or resizing. Window
+operations must remain scoped to the caller's current widget window.
 
 ## Build
 

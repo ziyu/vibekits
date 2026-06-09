@@ -1,4 +1,5 @@
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use serde::Serialize;
+use tauri::{AppHandle, LogicalSize, Manager, Size, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 use crate::{
     ids::{safe_widget_id, safe_window_label},
@@ -77,13 +78,72 @@ pub(crate) fn close_overlay_window(app: AppHandle, label: String) -> Result<(), 
 }
 
 #[tauri::command]
-pub(crate) fn close_current_window(window: WebviewWindow) -> Result<(), String> {
+pub(crate) fn close_current_window(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+    authorize_current_widget_window(&app, &window)?;
     window.close().map_err(to_string)
 }
 
 #[tauri::command]
-pub(crate) fn start_drag_current_window(window: WebviewWindow) -> Result<(), String> {
+pub(crate) fn start_drag_current_window(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+    authorize_current_widget_window(&app, &window)?;
     window.start_dragging().map_err(to_string)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct WindowPosition {
+    x: i32,
+    y: i32,
+}
+
+#[tauri::command]
+pub(crate) fn current_window_position(
+    app: AppHandle,
+    window: WebviewWindow,
+) -> Result<WindowPosition, String> {
+    authorize_current_widget_window(&app, &window)?;
+    let position = window.outer_position().map_err(to_string)?;
+    Ok(WindowPosition {
+        x: position.x,
+        y: position.y,
+    })
+}
+
+#[tauri::command]
+pub(crate) fn resize_current_window(
+    app: AppHandle,
+    window: WebviewWindow,
+    width: f64,
+    height: f64,
+) -> Result<(), String> {
+    authorize_current_widget_window(&app, &window)?;
+    window
+        .set_size(Size::Logical(LogicalSize::new(width, height)))
+        .map_err(to_string)
+}
+
+fn authorize_current_widget_window(app: &AppHandle, window: &WebviewWindow) -> Result<(), String> {
+    let widget_id = current_widget_id(window)?;
+    authorize(app, &widget_id, "window")
+}
+
+fn current_widget_id(window: &WebviewWindow) -> Result<String, String> {
+    let url = window.url().map_err(to_string)?;
+    let fragment = url.fragment().ok_or("current window is not a widget overlay")?;
+    let path = fragment
+        .trim_start_matches('/')
+        .split('?')
+        .next()
+        .unwrap_or_default();
+    let mut segments = path.split('/');
+    if segments.next() != Some("overlay") || segments.next() != Some("widget") {
+        return Err("current window is not a widget overlay".into());
+    }
+    segments
+        .next()
+        .filter(|value| !value.is_empty())
+        .map(str::to_string)
+        .ok_or_else(|| "current widget id was not found".into())
 }
 
 fn to_string(error: impl std::fmt::Display) -> String {

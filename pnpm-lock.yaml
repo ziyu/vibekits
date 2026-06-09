@@ -148,6 +148,18 @@ importers:
         specifier: ^4.0.0
         version: 4.1.7(@types/node@24.12.4)(vite@7.3.3(@types/node@24.12.4))
 
+  widgets/reminders:
+    devDependencies:
+      '@vibekits/widget-sdk':
+        specifier: workspace:*
+        version: link:../../packages/widget-sdk
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.7(@types/node@24.12.4)(vite@7.3.3(@types/node@24.12.4))
+
   widgets/standup:
     devDependencies:
       '@vibekits/widget-sdk':

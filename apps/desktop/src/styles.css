@@ -1,6 +1,6 @@
 :root {
   color: #20242b;
-  background: #f4f1e8;
+  background: transparent;
   font-family: ui-rounded, "Avenir Next", "Nunito Sans", "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -287,7 +287,7 @@ h2 {
   display: inline-flex;
   height: 62px;
   justify-content: center;
-  transform: rotate(6deg);
+  transform: none;
   width: 78px;
 }
 
@@ -311,6 +311,34 @@ h2 {
 
 .settings-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-tabs {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.settings-tab {
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 rgba(32, 36, 43, 0.2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 950;
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.settings-tab.active {
+  background: var(--sun);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.settings-tab-panel {
+  display: block;
 }
 
 .metric-card,
@@ -492,14 +520,23 @@ h2 {
 }
 
 .external-settings-section {
-  min-height: 300px;
+  min-height: min(70vh, 720px);
 }
 
 .external-settings-frame {
   border: 2px solid var(--ink);
   border-radius: 8px;
-  height: 260px;
-  overflow: hidden;
+  height: min(64vh, 640px);
+  min-height: 420px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+}
+
+.external-settings-frame .external-widget-frame,
+.external-settings-frame .module-widget-frame,
+.external-settings-frame .module-widget-root {
+  min-height: 100%;
 }
 
 .external-tab-frame {
@@ -787,7 +824,7 @@ h2 {
   display: inline-flex;
   height: 76px;
   justify-content: center;
-  transform: rotate(8deg);
+  transform: none;
   width: 96px;
 }
 
@@ -867,7 +904,7 @@ h2 {
   display: inline-flex;
   height: 82px;
   justify-content: center;
-  transform: rotate(8deg);
+  transform: none;
   width: 104px;
 }
 

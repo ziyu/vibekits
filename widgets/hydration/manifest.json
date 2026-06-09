@@ -7,7 +7,7 @@
   "author": "VibeKits",
   "entry": "dist/module.js",
   "icon": "droplets",
-  "permissions": ["overlay", "schedule", "storage", "notification", "settings"],
+  "permissions": ["overlay", "window", "schedule", "storage", "notification", "settings"],
   "defaultWindow": {
     "kind": "overlay",
     "width": 320,

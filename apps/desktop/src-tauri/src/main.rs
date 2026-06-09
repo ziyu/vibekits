@@ -40,7 +40,9 @@ fn main() {
             windowing::set_overlay_click_through,
             windowing::close_overlay_window,
             windowing::close_current_window,
-            windowing::start_drag_current_window
+            windowing::start_drag_current_window,
+            windowing::current_window_position,
+            windowing::resize_current_window
         ])
         .run(tauri::generate_context!())
         .expect("error while running VibeKits");

@@ -65,8 +65,14 @@ Allowed values:
 - `storage`
 - `settings`
 - `overlay`
+- `window`
 - `notification`
 - `schedule`
+
+`window` grants control over the current widget window only. It allows calls
+such as close current window, start native drag, read current position, and
+resize current window. It must not grant access to other widgets' windows or to
+arbitrary host windows.
 
 ## Default Window
 
